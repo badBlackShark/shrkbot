@@ -18,6 +18,7 @@ RSpec.describe Feeds::TwitchCategory::Settings do
       "an unknown live end mode" => {live_end_mode: "vanish"},
       "an unknown switched-away mode" => {switched_away: "vanish"},
       "text that is not a language code" => {languages: ["English"]},
+      "a well-formed code outside the list" => {languages: ["xx"]},
       "more languages than the cap" => {languages: Array.new(described_class::MAX_LANGUAGES + 1, "en")},
       "more excluded channels than the cap" => {excluded_channels: Array.new(described_class::MAX_EXCLUDED + 1) { |index| "channel_#{index}" }},
       "an excluded name that is not a Twitch login" => {excluded_channels: ["not a login!"]}
@@ -41,7 +42,7 @@ RSpec.describe Feeds::TwitchCategory::Settings do
 
     context "with a language code, a regional code and other" do
       before do
-        settings.languages = %w[en pt-br other]
+        settings.languages = %w[en zh-hk other]
       end
 
       it { is_expected.to be_valid }
