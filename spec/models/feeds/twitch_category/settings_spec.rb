@@ -31,6 +31,14 @@ RSpec.describe Feeds::TwitchCategory::Settings do
       end
     end
 
+    context "with every language the picker offers" do
+      before do
+        settings.languages = Feeds::TwitchCategory::LANGUAGES
+      end
+
+      it { is_expected.to be_valid }
+    end
+
     context "with a language code, a regional code and other" do
       before do
         settings.languages = %w[en pt-br other]
