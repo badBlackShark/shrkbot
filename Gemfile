@@ -28,6 +28,9 @@ gem "discordrb", github: "shardlab/discordrb", branch: "main", require: false
 # Discord OAuth2 login for the web config UI
 gem "omniauth-discord"
 gem "omniauth-rails_csrf_protection"
+# Floor for GHSA-h4fh-g8xf-8255. Without it Bundler prefers hashie 6, which
+# no current snaky_hash accepts, and resolves oauth2 down to 2.0.10.
+gem "oauth2", ">= 2.1"
 # Redis: web->bot config propagation (pub/sub) and background jobs
 gem "redis"
 # Phosphor Icons as inline SVG for the web UI
