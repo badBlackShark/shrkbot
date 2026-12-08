@@ -13,7 +13,7 @@ This README covers getting the bot running locally. Architecture and how-tos (ad
 
 ## Prerequisites
 
-* Ruby 4.0.5 (see `.ruby-version`)
+* Ruby (version in `.ruby-version`)
 * Docker — `docker-compose.yml` provides Postgres and Redis. You can also run the whole app inside compose; the comments in `.env.example` cover both setups.
 * A Discord application ([developer portal](https://discord.com/developers/applications)) with:
   * a bot token
