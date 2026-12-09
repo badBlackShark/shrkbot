@@ -129,22 +129,31 @@ follow posts with its ping.
   never deletes the old row: it clears `message_id` (`retracted_at` stays nil, so
   `Posts::Revise` never re-posts it) and puts the message on the new follow's row, creating it
   or filling its empty one. A stream that goes A, B, A moves the card back by edit, and A is
-  not pinged again.
-- **Who moves it.** `PostJob` for the new follow, when it has no row yet
-  (`CardOwnership.handed_off_post`), and `Posts::Revise` for the old follow
-  (`CardOwnership.successor`, which also covers a follow whose row is empty). Whichever runs
-  first moves the card; the other finds nothing to do.
+  not pinged again. A follow that deleted its card on switching away (`switched_away:
+  delete`) gets it back the same way when another follow holds a card in its channel, and
+  re-posts it silently only when none does.
+- **Who moves it.** `PostJob` for the new follow, through `Ops::Feeds::Posts::Publish`, when
+  it has no row yet (`Finders::Feeds::HandedOffPost`); `Posts::Revise` for the old follow
+  (`Finders::Feeds::CardSuccessor`, which also covers a follow whose row is empty); and
+  `Posts::Revise` for a follow reviving a deleted card (`HandedOffPost` again). Whichever runs
+  first moves the card; the others find nothing to do. `CardSuccessor` and `AnnounceJob`
+  share `Finders::Feeds::AnnouncedSubscriptions`.
 - **Lock.** Both run under `Feeds::StoryLock` (a Postgres advisory transaction lock per
   server and story). It covers the decision between posting and handing off and the Discord
-  call itself, so a successor search never sees a claim that is still in flight. `PostJob`
-  checks for a row again inside the lock, and `Posts::Revise` reloads the post and checks
-  `latest?` again there, so an event that arrived after its first check wins.
+  call itself, so a successor search never sees a claim that is still in flight. `Publish`
+  checks for a row again inside the lock and takes a card over only for the story's latest
+  event (`Integrations::Event#latest_in_story?`): a late announcement of an older category
+  would otherwise move the card away from the follow the stream is back in. `Posts::Revise`
+  reloads the post and checks the event is still the latest there, so an event that arrived
+  after its first check wins.
 - **Checks before the lock.** `StoryPick#eligible?` and `#best?` run before the lock. That is
   safe because they are re-derivable from the event and the follow's settings, and the
   in-lock row check catches a story another job already claimed.
 - **A card that is gone.** When Discord no longer has the old card (deleted message, channel
-  or permission), `HandOff` forgets the message and returns nothing. `PostJob` then posts a
+  or permission), `HandOff` forgets the message and returns nothing. `Publish` then posts a
   new card for the follow; `Posts::Revise` ends and the follow waits for the next event.
+  When the channel is gone or unwritable, that new post fails the same way and rolls the
+  lock's transaction back, forgotten message included; the next revision forgets it again.
 - **Paused follows.** A card held by a paused follow can be taken by an active follow, since
   the successor search only looks at active follows.
 - **At-least-once.** If the bot crashes after Discord accepts a new message but before the
