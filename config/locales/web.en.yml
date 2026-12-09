@@ -546,6 +546,7 @@ en:
           placeholder: Search Twitch categories
         preview_samples:
           streamer: SomeStreamer
+          title: First run of the day
       volume_line:
         counts:
           announcement_published:
