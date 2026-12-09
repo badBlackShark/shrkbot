@@ -90,19 +90,21 @@ not through the watch the event sits on.
 
 - **Filters.** `min_viewers`, `languages` (empty means all; a stream of unknown language
   does not match a filter) and `excluded_channels` (normalised to a lowercase login on
-  assignment, never looked up). `accepts?` is the category, language and exclusion check
-  plus the dedupe below.
+  assignment, never looked up). `accepts?` is the category check alone; the filters and
+  the dedupe below are in `postable?`, so they decide the first post and a card that is
+  already up stays live when a filter changes.
 - **Floor.** It gates the first post only: `postable?` is checked in
   `StoryPick#eligible_copy?`, not in `accepts?`, so a stream that dips below the floor
   keeps its card. A stream that climbs past it posts at the crossing: the poll observes a
   stream whose count crosses a floor (`Watch.viewer_floors_for`, from
   `Subscription.viewer_floors`, which asks each source's `viewer_floors`), and the resulting `StreamSampled` is the copy that
   posts. A stream that re-enters below the floor stays retracted until a sample above it.
-- **Dedupe.** A category follow does not accept a stream while a direct follow of that
-  channel in the same server demands Live and accepts the stream (its own category
-  filter). A direct follow for clips only, or one whose filter rejects the stream's
-  category, leaves the category follow posting. Leaving the category, a language change
-  out of the filter and a new exclusion read as `switched_away`.
+- **Dedupe.** A category follow does not post a stream that a direct follow of that
+  channel in the same server could post: it demands Live and `StoryPick#eligible?` passes
+  for it (its own category filter, and followed before the stream started). A direct
+  follow for clips only, one whose filter rejects the stream's category, or one added
+  mid-stream leaves the category follow posting. Only leaving the category reads as
+  `switched_away`.
 - **Cap.** Ten category follows per server, counted apart from the 25 channel follows
   (`Source.max_follows`).
 - **Revise.** `ReviseJob` finds posts by story key across active subscriptions, because a
@@ -517,7 +519,10 @@ once, by two guards:
   article is second-hand coverage of the first-party post. A job posts only when its
   event is the best eligible copy. A subscription that follows articles only gets the
   article. Ranking applies to the copies already stored when the job runs: a better copy that arrives in a later poll is skipped, because the
-  story was already posted.
+  story was already posted. Copies stored before the subscription's settings row last
+  changed do not compete with the job's own event: their jobs judged them under the old
+  settings, so a copy turned down then (a stream under a floor since lowered) would
+  otherwise block every later copy.
 - The unique `[subscription_id, story_key]` on `feed_posts` and the `exists?` check in
   `PostJob` are the backstop for a retry or a second delivery.
 
