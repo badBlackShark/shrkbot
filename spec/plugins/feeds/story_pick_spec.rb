@@ -172,6 +172,63 @@ RSpec.describe Feeds::StoryPick do
     end
   end
 
+  context "with a category follow that has a viewer floor" do
+    let(:subscription) { create(:feed_subscription, :twitch_category, :active) }
+    let(:watch) { create(:integration_watch, :twitch) }
+    let(:subscribed_types) { %w[Integrations::Twitch::StreamStarted] }
+    let(:viewer_count) { 99 }
+    let(:event) do
+      create(:twitch_stream_sampled_event, watch:, story_key: "stream:1", category_id: subscription.watch.external_id, viewer_count:)
+    end
+    let!(:patch_notes) { nil }
+    let!(:article) { nil }
+    let!(:other_story) { nil }
+
+    before do
+      subscription.settings.update!(min_viewers: 100)
+    end
+
+    it "is not eligible below the floor" do
+      expect(pick).not_to be_eligible
+    end
+
+    context "when the stream is at the floor" do
+      let(:viewer_count) { 100 }
+
+      it "is eligible" do
+        expect(pick).to be_eligible
+      end
+    end
+  end
+
+  context "when a category follow lowered its floor after turning the stream's start down" do
+    let(:subscription) { create(:feed_subscription, :twitch_category, :active) }
+    let(:watch) { create(:integration_watch, :twitch) }
+    let(:subscribed_types) { %w[Integrations::Twitch::StreamStarted] }
+    let(:category_id) { subscription.watch.external_id }
+    let!(:patch_notes) { nil }
+    let!(:article) { nil }
+    let!(:other_story) { nil }
+    let!(:started) { create(:twitch_stream_started_event, watch:, story_key: "stream:1", category_id:, viewer_count: 400) }
+    let(:event) { create(:twitch_stream_sampled_event, watch:, story_key: "stream:1", category_id:, viewer_count: 500) }
+
+    before do
+      subscription.settings.update!(min_viewers: 300)
+    end
+
+    it "lets the first copy judged under the new floor post, not the start it turned down" do
+      expect(pick).to be_best
+    end
+
+    context "when asked about the start itself" do
+      let(:event) { started }
+
+      it "still lets it post, in case its job had not run yet" do
+        expect(pick).to be_best
+      end
+    end
+  end
+
   describe "ranking by the secondary class attribute" do
     let(:event) { patch_notes }
 
@@ -185,7 +242,7 @@ RSpec.describe Feeds::StoryPick do
   end
 
   context "with a Twitch stream and a category filter" do
-    let(:subscription) { create(:feed_subscription, :twitch) }
+    let(:subscription) { create(:feed_subscription, :twitch).tap { |follow| follow.settings.update!(categories:) } }
     let(:subscribed_types) { %w[Integrations::Twitch::StreamStarted] }
     let(:categories) { [{"id" => "A", "name" => "A"}] }
     let(:start_category) { "A" }
@@ -200,8 +257,6 @@ RSpec.describe Feeds::StoryPick do
       create(:twitch_stream_updated_event, watch:, session: "77", category_id: update_category, occurred_at: 1.hour.ago, started_at: 2.hours.ago.iso8601)
     end
     let(:event) { updated }
-
-    before { subscription.settings.update!(categories:) }
 
     context "when the stream started outside the filter and switched in" do
       let(:start_category) { "B" }

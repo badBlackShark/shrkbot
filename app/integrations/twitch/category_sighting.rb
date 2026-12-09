@@ -3,9 +3,10 @@
 module Integrations
   module Twitch
     class CategorySighting
-      def initialize(streams:, watches:)
+      def initialize(streams:, watches:, floors: {})
         @streams = streams
         @watches = watches
+        @floors = floors
       end
 
       def observations
@@ -23,7 +24,12 @@ module Integrations
       def transition?(state, live)
         return !state.fetch("ended_stream_ids", []).include?(live.stream_id) unless state.key?("session")
 
-        !state.fetch("stream_ids").include?(live.stream_id)
+        !state.fetch("stream_ids").include?(live.stream_id) || crossed_floor?(state, live)
+      end
+
+      def crossed_floor?(state, live)
+        before = state["viewer_count"].to_i
+        @floors.fetch(live.category_id, []).any? { |floor| before < floor && floor <= live.viewer_count }
       end
     end
   end

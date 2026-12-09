@@ -21,13 +21,17 @@ module Feeds
 
     def best
       candidates
-        .select { |candidate| eligible_copy?(candidate) }
+        .select { |candidate| judged_under_current_settings?(candidate) && eligible_copy?(candidate) }
         .min_by { |candidate| [candidate.secondary ? 1 : 0, candidate.occurred_at, candidate.id] }
     end
 
     def eligible_copy?(copy)
       since = followed_since[source.post_type(copy.type)]
-      since.present? && copy.published_at >= since && source.accepts?(subscription, copy)
+      since.present? && copy.published_at >= since && source.accepts?(subscription, copy) && source.postable?(subscription, copy)
+    end
+
+    def judged_under_current_settings?(copy)
+      copy == event || copy.created_at >= subscription.settings.updated_at
     end
 
     def followed_since
