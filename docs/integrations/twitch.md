@@ -144,8 +144,7 @@ DM on top. An `Unauthorized`
 revoked secret; it never adds the broken DM either. A transition makes no network call, so
 any exception from one is logged with its backtrace
 and DMs through `ReportPollBugsJob`, at most once a day per watch and error class; the
-other watches still transition. Nothing creates Twitch watches yet, so in production the
-job finds no live watch and does nothing.
+other watches still transition.
 
 ## Category watches
 
@@ -163,14 +162,22 @@ costs one point.
 All streams of the tick go through `Ops::Integrations::Twitch::Watches::Discover`, which
 makes sure each broadcaster has a `ChannelWatcher` watch (new ones come from `/users`,
 inserted race-safely against a concurrent follow). `CategorySighting` then picks the
-streams that need a `Transition`: no open session, a stream id the session has not seen,
-or, while `titles_pushed` is unset, a changed title, category or language. Everything else
-is skipped, because a `Transition` with a viewer count writes a `StreamSampled` and a
-minute poll would write one per stream per minute. Samples, an offline stream and a
-channel that switched out of the category stay with the 10-minute `StreamReconcileJob`,
-which checks every watch with an open session. Discovered channels get no EventSub
-subscriptions (the budget is for channels someone follows for Live), so their changes
-arrive by poll only.
+streams that need a `Transition`: no open session (unless the stream is one the last session
+ended with, which Twitch lists for a few minutes after it ends) or a stream id the session has
+not seen. Everything else is skipped, because a `Transition` with a viewer count writes a
+`StreamSampled` and a minute poll would write one per stream per minute. Samples, title,
+category and language changes, an offline stream and a channel that switched out of the
+category stay with the 10-minute `StreamReconcileJob`, which checks every watch with an open
+session. One poller owns the changes because the two read differently cached `/streams`
+pages: a category page that still shows the old title would otherwise undo the reconcile's
+new one a minute later, and edit the card back and forth. Discovered channels get no
+EventSub subscriptions (the budget is for channels someone follows for Live), so their
+changes arrive up to ten minutes late.
+
+Volume follows the category: every listed stream has an open session, so the reconcile
+writes a `StreamSampled` for each every 10 minutes, and each sample queues a `ReviseJob`
+that finds no post for most of them. A category with 100 live streams costs about 600
+events and 600 jobs an hour, kept 14 days like every event.
 
 A discovered channel watch has no subscription, so `Watch.referenced` also counts watches
 that have events; `PruneOrphans` removes it once its events expire.

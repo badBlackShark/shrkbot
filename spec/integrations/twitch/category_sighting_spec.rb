@@ -53,25 +53,27 @@ RSpec.describe Integrations::Twitch::CategorySighting do
     end
   end
 
-  {
-    "title" => {"title" => "Casual"},
-    "category" => {"category_id" => "8"},
-    "language" => {"language" => "de"}
-  }.each do |name, change|
-    context "when the #{name} differs from the open session" do
-      let(:state) { open_state.merge(change) }
+  context "when the title, category or language differs from the open session" do
+    let(:state) { open_state.merge("title" => "Casual", "category_id" => "8", "language" => "de") }
 
-      it "transitions it" do
-        expect(observations.map(&:first)).to eq([watch])
-      end
+    it "skips it, so the stream reconcile alone revises a discovered stream" do
+      expect(observations).to be_empty
+    end
+  end
 
-      context "when titles are pushed" do
-        let(:state) { super().merge("titles_pushed" => true) }
+  context "when the session ended with this stream" do
+    let(:state) { {"ended_stream_ids" => ["s1"]} }
 
-        it "skips it, because push owns them" do
-          expect(observations).to be_empty
-        end
-      end
+    it "skips it while Twitch still lists the ended stream" do
+      expect(observations).to be_empty
+    end
+  end
+
+  context "when the session ended with another stream" do
+    let(:state) { {"ended_stream_ids" => ["s0"]} }
+
+    it "transitions it as a new stream" do
+      expect(observations).to eq([[watch, Integrations::Twitch::Live.from_stream(stream)]])
     end
   end
 

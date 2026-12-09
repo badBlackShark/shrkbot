@@ -113,10 +113,14 @@ RSpec.describe Integrations::Twitch::CategoryPollJob do
       expect(channel.reload.state).to eq({})
     end
 
-    it "does not tell the owner again within the day" do
-      described_class.perform_now
+    context "when the owner was told earlier today" do
+      before do
+        described_class.perform_now
+      end
 
-      expect { perform }.not_to have_enqueued_job(Integrations::ReportRateLimitJob)
+      it "does not tell them again" do
+        expect { perform }.not_to have_enqueued_job(Integrations::ReportRateLimitJob)
+      end
     end
   end
 

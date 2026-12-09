@@ -21,10 +21,9 @@ module Integrations
       private
 
       def transition?(state, live)
-        return true unless state.key?("session")
-        return true unless state.fetch("stream_ids").include?(live.stream_id)
+        return !state.fetch("ended_stream_ids", []).include?(live.stream_id) unless state.key?("session")
 
-        !state["titles_pushed"] && Session.drifted?(state, live)
+        !state.fetch("stream_ids").include?(live.stream_id)
       end
     end
   end

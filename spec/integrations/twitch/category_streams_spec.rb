@@ -30,19 +30,25 @@ RSpec.describe Integrations::Twitch::CategoryStreams do
     it "fetches the page and returns it" do
       expect(refreshed).to eq([stream])
     end
-
-    it "caches it for #current" do
-      refreshed
-
-      expect(category_streams.current("7")).to eq([stream])
-      expect(streams).to have_received(:in_category).once
-    end
   end
 
   describe "#current" do
+    subject(:current) { category_streams.current("7") }
+
     it "fetches when nothing is cached" do
-      expect(category_streams.current("7")).to eq([stream])
+      expect(current).to eq([stream])
       expect(streams).to have_received(:in_category).with("7")
+    end
+
+    context "when a refresh cached the page" do
+      before do
+        category_streams.refresh("7")
+      end
+
+      it "reads the cache instead of fetching again" do
+        expect(current).to eq([stream])
+        expect(streams).to have_received(:in_category).once
+      end
     end
   end
 end
