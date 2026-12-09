@@ -14,7 +14,7 @@ module Ops
           return ok unless latest?
 
           forgetting_a_lost_card(post) do
-            next revive if revivable?
+            next revive_or_take_over if revivable?
             next ok unless post.message_id
             next hand_off_or_settle if source.switched_away?(subscription, event)
 
@@ -30,8 +30,21 @@ module Ops
             post.reload
             next unless post.message_id && latest?
 
-            successor = ::Feeds::CardOwnership.successor(post:, event:)
+            successor = Finders::Feeds::CardSuccessor.call(post:, event:)
             successor ? HandOff.call(post:, subscription: successor, event:) : settle
+          end
+          ok
+        end
+
+        def revive_or_take_over
+          ::Feeds::StoryLock.hold(subscription.server_configuration, post.story_key) do
+            post.reload
+            next unless revivable? && latest?
+
+            previous = Finders::Feeds::HandedOffPost.call(subscription:, event:)
+            next if previous && HandOff.call(post: previous, subscription:, event:).value
+
+            revive
           end
           ok
         end
@@ -41,10 +54,7 @@ module Ops
         end
 
         def latest?
-          ::Integrations::Event
-            .in_story(event.watch_id, post.story_key)
-            .order(occurred_at: :desc, created_at: :desc, id: :desc)
-            .pick(:id) == event.id
+          event.latest_in_story?
         end
 
         def subscription
@@ -79,7 +89,6 @@ module Ops
             allowed_mentions: {parse: []}
           )
           post.update!(channel_id:, message_id:, retracted_at: nil)
-          ok
         end
 
         def announcement

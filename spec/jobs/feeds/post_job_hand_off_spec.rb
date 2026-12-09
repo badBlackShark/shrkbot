@@ -44,6 +44,21 @@ RSpec.describe Feeds::PostJob, "handing a live card over" do
     end
   end
 
+  context "when the stream went back to the card's follow before this announcement ran" do
+    before do
+      create(:twitch_stream_updated_event, watch: stream_watch, session:, category_id: "cat-a", occurred_at: 1.minute.from_now)
+    end
+
+    it "leaves the card with that follow and posts nothing" do
+      perform
+
+      expect(Bot::Discord::Components).not_to have_received(:edit)
+      expect(Bot::Discord::Components).not_to have_received(:create_with_subject)
+      expect(card_of_a.reload.message_id).to eq(777_000)
+      expect(follow_b.posts).to be_empty
+    end
+  end
+
   context "when the follow already has a row for the story" do
     before do
       create(:feed_post, subscription: follow_b, story_key:)

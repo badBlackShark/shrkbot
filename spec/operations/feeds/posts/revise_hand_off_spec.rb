@@ -7,6 +7,7 @@ RSpec.describe Ops::Feeds::Posts::Revise, "handing a live card over" do
   subject(:result) { described_class.call(post: card_of_a, event:) }
 
   include_context "with a stream moving between followed categories"
+  include StoryLockInterleaving
 
   let(:event) { updated_to_b }
   let(:new_card) { Feeds::TwitchCategory.announcement(event: updated_to_b, subscription: follow_b).card }
@@ -20,13 +21,17 @@ RSpec.describe Ops::Feeds::Posts::Revise, "handing a live card over" do
       expect(card_of_a.reload).to have_attributes(message_id: nil, retracted_at: nil)
     end
 
-    it "deletes nothing and pings nobody, even when the old follow deletes on switching away" do
-      follow_a.settings.update!(switched_away: "delete")
+    context "when the old follow deletes its card on switching away" do
+      before do
+        follow_a.settings.update!(switched_away: "delete")
+      end
 
-      result
+      it "deletes nothing and pings nobody" do
+        result
 
-      expect(Bot::Discord::Components).not_to have_received(:delete_message)
-      expect(Bot::Discord::Components).not_to have_received(:create_with_subject)
+        expect(Bot::Discord::Components).not_to have_received(:delete_message)
+        expect(Bot::Discord::Components).not_to have_received(:create_with_subject)
+      end
     end
   end
 
@@ -60,14 +65,7 @@ RSpec.describe Ops::Feeds::Posts::Revise, "handing a live card over" do
     let(:back_in_a) { create(:twitch_stream_updated_event, watch: stream_watch, session:, category_id: "cat-a", occurred_at: 1.minute.from_now) }
 
     before do
-      armed = true
-      allow(Feeds::StoryLock).to receive(:hold).and_wrap_original do |original, *args, &block|
-        if armed
-          armed = false
-          back_in_a
-        end
-        original.call(*args, &block)
-      end
+      run_before_the_story_lock(-> { back_in_a })
     end
 
     it "neither hands the card over nor settles it, since the newer event decides" do
@@ -105,19 +103,72 @@ RSpec.describe Ops::Feeds::Posts::Revise, "handing a live card over" do
       described_class.call(post: card_of_a, event: updated_to_b)
     end
 
-    it "moves the card back by an edit, without a second ping for the first follow" do
-      described_class.call(post: card_of_b, event: back_in_a)
+    context "when the revision for the return runs" do
+      subject(:moved_back) { described_class.call(post: card_of_b, event: back_in_a) }
 
-      expect(Bot::Discord::Components).to have_received(:edit).twice
-      expect(Bot::Discord::Components).not_to have_received(:create_with_subject)
-      expect(card_of_a.reload.message_id).to eq(777_000)
-      expect(card_of_b.reload.message_id).to be_nil
+      it "moves the card back by an edit, without a second ping for the first follow" do
+        moved_back
+
+        expect(Bot::Discord::Components).to have_received(:edit).twice
+        expect(Bot::Discord::Components).not_to have_received(:create_with_subject)
+        expect(card_of_a.reload.message_id).to eq(777_000)
+        expect(card_of_b.reload.message_id).to be_nil
+      end
     end
 
-    it "does not post for the first follow when the announcement for the return arrives" do
-      Feeds::PostJob.perform_now(follow_a, back_in_a)
+    context "when the announcement for the return arrives" do
+      subject(:announced) { Feeds::PostJob.perform_now(follow_a, back_in_a) }
+
+      it "does not post for the first follow" do
+        announced
+
+        expect(Bot::Discord::Components).not_to have_received(:create_with_subject)
+      end
+    end
+  end
+
+  context "when the stream returns to a follow that deleted its card on switching away" do
+    subject(:revived) { described_class.call(post: card_of_a, event: back_in_a) }
+
+    let(:back_in_a) { create(:twitch_stream_updated_event, watch: stream_watch, session:, category_id: "cat-a", occurred_at: 1.minute.from_now) }
+    let(:card_of_b) { create(:feed_post, subscription: follow_b, story_key:, channel_id: 555_000, message_id: 888_000) }
+    let(:holders) { Feeds::Post.where(story_key:).where.not(message_id: nil).pluck(:subscription_id, :message_id) }
+
+    before do
+      card_of_a.update!(message_id: nil, retracted_at: 5.minutes.ago)
+      card_of_b
+      back_in_a
+    end
+
+    it "takes the other follow's card over instead of posting a second one" do
+      revived
 
       expect(Bot::Discord::Components).not_to have_received(:create_with_subject)
+      expect(holders).to eq([[follow_a.id, 888_000]])
+    end
+
+    context "when the other follow's revision gets in before the lock" do
+      before do
+        run_before_the_story_lock(-> { described_class.call(post: card_of_b, event: back_in_a) })
+      end
+
+      it "still leaves one card, held by the returning follow" do
+        revived
+
+        expect(Bot::Discord::Components).not_to have_received(:create_with_subject)
+        expect(holders).to eq([[follow_a.id, 888_000]])
+      end
+    end
+
+    context "when no other follow holds a card for the stream" do
+      let(:card_of_b) { nil }
+
+      it "posts the card again, silently" do
+        revived
+
+        expect(Bot::Discord::Components).to have_received(:create_with_subject).once
+        expect(holders).to eq([[follow_a.id, 888_000]])
+      end
     end
   end
 end

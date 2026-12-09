@@ -24,3 +24,16 @@ RSpec.shared_context "with a stream moving between followed categories" do
     allow(Bot::Discord::Components).to receive(:create_with_subject).and_return(888_000)
   end
 end
+
+module StoryLockInterleaving
+  def run_before_the_story_lock(other)
+    armed = true
+    allow(Feeds::StoryLock).to receive(:hold).and_wrap_original do |original, *args, &block|
+      if armed
+        armed = false
+        other.call
+      end
+      original.call(*args, &block)
+    end
+  end
+end
