@@ -38,7 +38,8 @@ A source's `key` names it: `Feeds.source(key)` lookup, copy keys, route helpers
 `plugin_key` names the plugin it belongs to: activation, catalog entry, sidebar and
 `PluginPaths`. One plugin may have several sources (`Feeds.sources_for_plugin`); `key`
 defaults to `plugin_key`, so a plugin's first source needs no override. Feeds components and
-views take the source class (`source:`), never a bare key.
+views that render one source take the source class (`source:`); the plugin-level page takes
+`plugin_key:`.
 
 A source is a class under `Feeds::` (`Feeds::Steam`) that inherits `Feeds::Source` and
 answers `plugin_key`, `key`, `watchers`, `event_types` (in UI order), `template_tokens` (every
