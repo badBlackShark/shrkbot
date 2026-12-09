@@ -61,9 +61,7 @@ class Components::Feeds::SubscriptionList < Components::Base
   end
 
   def at_cap?
-    return @at_cap if defined?(@at_cap)
-
-    @at_cap = ::Feeds::Subscription.at_cap?(@config, @source)
+    subscriptions.size >= @source.max_follows
   end
 
   def subscriptions
