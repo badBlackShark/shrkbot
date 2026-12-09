@@ -69,6 +69,30 @@ RSpec.describe Ops::Feeds::SubscribedEvents::Resume do
     end
   end
 
+  context "when the enabled plugin has two sources" do
+    let(:plugin_key) { :twitch }
+    let(:channel_subscription) { create(:feed_subscription, :twitch, server_configuration: server) }
+    let(:category_subscription) { create(:feed_subscription, :twitch_category, server_configuration: server) }
+    let(:channel_follow) do
+      create(:feed_subscribed_event, subscription: channel_subscription, event_type: "Integrations::Twitch::StreamStarted", subscribed_since: long_ago)
+    end
+    let(:category_follow) do
+      create(:feed_subscribed_event, subscription: category_subscription, event_type: "Integrations::Twitch::StreamStarted", subscribed_since: long_ago)
+    end
+
+    before do
+      allow(Feeds).to receive(:sources).and_call_original
+      channel_follow
+      category_follow
+    end
+
+    it "resets the follow times of both sources" do
+      result
+
+      expect(Feeds::SubscribedEvent.where(id: [channel_follow, category_follow]).pluck(:subscribed_since)).to all(eq(now))
+    end
+  end
+
   context "when an unrelated plugin is the one enabled" do
     let(:plugin_key) { :logging }
 
