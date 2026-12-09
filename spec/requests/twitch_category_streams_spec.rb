@@ -10,14 +10,14 @@ RSpec.describe "Twitch category stream sample", type: :request do
   let(:plugin_path) { server_twitch_category_streams_path(guild.id, category_id) }
   let(:category_id) { "7" }
   let!(:twitch_plugin) { create(:plugin, key: "twitch", name: "Twitch") }
-  let(:rows) { [{viewers: 12, language: "de", login: "liveone"}] }
+  let(:rows) { [{viewers: 12, language: "de", login: "liveone", followed: false}] }
 
   before do
     post "/auth/discord/callback"
     create(:server_configuration, discord_id: guild.id)
     create(:plugin_activation, server_configuration: config, plugin: twitch_plugin, enabled: true)
     allow(Bot::Discord::UserGuilds).to receive(:call).and_return([guild])
-    allow(Feeds::TwitchCategory::StreamSample).to receive(:call).with("7").and_return(rows)
+    allow(Feeds::TwitchCategory::StreamSample).to receive(:call).with("7", server_configuration: config).and_return(rows)
     get server_path(guild.id)
   end
 
@@ -25,7 +25,7 @@ RSpec.describe "Twitch category stream sample", type: :request do
     sample
 
     expect(response).to have_http_status(:ok)
-    expect(response.parsed_body).to eq([{"viewers" => 12, "language" => "de", "login" => "liveone"}])
+    expect(response.parsed_body).to eq([{"viewers" => 12, "language" => "de", "login" => "liveone", "followed" => false}])
   end
 
   context "when the category id is not digits" do

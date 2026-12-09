@@ -35,6 +35,10 @@ test("exclusions match however they were typed", () => {
   assert.equal(countStreams(ROWS, { ...everything, excluded: ["@Alpha", "https://www.twitch.tv/BETA/videos"] }), 2)
 })
 
+test("a stream the server follows directly is not counted, since that follow posts it", () => {
+  assert.equal(countStreams([...ROWS, { viewers: 90, language: "en", login: "omega", followed: true }], everything), 4)
+})
+
 test("an empty row list counts nothing", () => {
   assert.equal(countStreams([], everything), 0)
 })
