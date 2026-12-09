@@ -139,9 +139,7 @@ RSpec.describe Feeds::TwitchCategory do
     subject(:announcement) { described_class.announcement(event:, subscription:) }
 
     before do
-
       allow(Feeds::Twitch::LiveImage).to receive(:for).and_return(nil)
-
     end
 
     it { is_expected.to be_a(Feeds::Twitch::Announcement) }

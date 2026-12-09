@@ -126,19 +126,25 @@ RSpec.describe Feeds::Subscription do
     let(:server_configuration) { create(:server_configuration) }
 
     context "with nine category follows" do
-      before { create_list(:feed_subscription, 9, :twitch_category, server_configuration:) }
+      before do
+        create_list(:feed_subscription, 9, :twitch_category, server_configuration:)
+      end
 
       it { is_expected.to be(false) }
 
       context "and a tenth" do
-        before { create(:feed_subscription, :twitch_category, server_configuration:) }
+        before do
+          create(:feed_subscription, :twitch_category, server_configuration:)
+        end
 
         it { is_expected.to be(true) }
       end
     end
 
     context "with channel follows up to their own cap" do
-      before { create_list(:feed_subscription, 10, :twitch, server_configuration:) }
+      before do
+        create_list(:feed_subscription, 10, :twitch, server_configuration:)
+      end
 
       it "does not count them" do
         expect(at_cap).to be(false)
@@ -147,8 +153,10 @@ RSpec.describe Feeds::Subscription do
   end
 
   describe ".cap_message" do
+    subject(:message) { described_class.cap_message(Feeds::TwitchCategory) }
+
     it "names the category cap" do
-      expect(described_class.cap_message(Feeds::TwitchCategory)).to include("10 categories")
+      expect(message).to include("10 categories")
     end
   end
 
