@@ -26,7 +26,7 @@ module Feeds
       return log_skipped(event, "the server does not follow this kind of post or its filters, or followed it after it was published") unless pick.eligible?
       return log_skipped(event, "a better copy of the story is followed") unless pick.best?
 
-      Ops::Feeds::Posts::Create.call(subscription:, event:)
+      Ops::Feeds::Posts::Publish.call(subscription:, event:)
     end
 
     private
