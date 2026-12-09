@@ -154,7 +154,10 @@ right now with the settings on screen. The `category-counter` controller fetches
 category's top-100 sample once from `Servers::Twitch::Categories::StreamsController`
 (`Feeds::TwitchCategory::StreamSample` over `CategoryStreams#current`: the minute poll's
 cache, else one Helix call) and recounts in the browser (`lib/category_count`) on every form
-`input` or `change`. A failed fetch shows the failure sentence and is not retried.
+`input` or `change`. The sample flags the channels this server already follows directly for
+Live in that category, and the count leaves them out, since the dedupe hands them to the
+direct follow. A failed fetch is logged and cached for a minute, shows the failure sentence
+and is not retried.
 `TwitchCategory::PreviewSamples` shows a sample streamer in the previews, since the
 watch's name is the category, not a channel, and puts that category in `{category}`. Box art is portrait, so `WatchImage` has a
 `twitch_category` shape.

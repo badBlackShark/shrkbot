@@ -12,6 +12,7 @@ export function normaliseLogin(value) {
 export function countStreams(rows, { minViewers, languages, excluded }) {
   const skipped = new Set(excluded.map(normaliseLogin))
   return rows.filter((row) => {
+    if (row.followed) return false
     if (row.viewers < minViewers) return false
     if (languages.length > 0 && !languages.includes(row.language)) return false
     return !skipped.has(row.login)
