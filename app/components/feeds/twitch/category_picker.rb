@@ -1,11 +1,10 @@
 # frozen_string_literal: true
 
 class Components::Feeds::Twitch::CategoryPicker < Components::Base
-  def initialize(name:, server_configuration:, placeholder:, multiple:, max_items:, selected: [], aria_label: nil, error_id: nil)
+  def initialize(name:, server_configuration:, placeholder:, max_items:, selected: [], aria_label: nil, error_id: nil)
     @name = name
     @config = server_configuration
     @placeholder = placeholder
-    @multiple = multiple
     @max_items = max_items
     @selected = selected
     @aria_label = aria_label
@@ -17,7 +16,7 @@ class Components::Feeds::Twitch::CategoryPicker < Components::Base
       name: @name,
       options:,
       selected: options.map(&:value),
-      multiple: @multiple,
+      multiple: @max_items > 1,
       aria_label: @aria_label,
       aria_invalid: !@error_id.nil?,
       aria_describedby: @error_id,

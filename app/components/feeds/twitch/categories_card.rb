@@ -17,7 +17,6 @@ class Components::Feeds::Twitch::CategoriesCard < Components::Base
           name: FIELD_NAME,
           server_configuration: @subscription.server_configuration,
           placeholder: t(".placeholder"),
-          multiple: true,
           max_items: ::Feeds::Twitch::Settings::MAX_CATEGORIES,
           selected: @subscription.settings.categories
         )

@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe Components::Feeds::LookupTextField do
   include_context "component view context"
 
-  subject(:input) { Nokogiri::HTML.fragment(described_class.new(name: :app, value: "1145", error_id:, server_configuration: nil).render_in(view_context)).at_css("input") }
+  subject(:input) { Nokogiri::HTML.fragment(described_class.new(name: :app, value: "1145", error_id:).render_in(view_context)).at_css("input") }
 
   let(:error_id) { nil }
 

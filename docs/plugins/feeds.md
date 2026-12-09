@@ -38,8 +38,8 @@ A source's `key` names it: `Feeds.source(key)` lookup, copy keys, route helpers
 `plugin_key` names the plugin it belongs to: activation, catalog entry, sidebar and
 `PluginPaths`. One plugin may have several sources (`Feeds.sources_for_plugin`); `key`
 defaults to `plugin_key`, so a plugin's first source needs no override. Feeds components and
-views that render one source take the source class (`source:`); the plugin-level page takes
-`plugin_key:`.
+views that render one source take the source class (`source:`); the plugin-level page and
+`SourceTabs` take `plugin_key:`.
 
 A source is a class under `Feeds::` (`Feeds::Steam`) that inherits `Feeds::Source` and
 answers `plugin_key`, `key`, `watchers`, `event_types` (in UI order), `template_tokens` (every
@@ -146,7 +146,7 @@ and `TwitchCategory::FiltersCard`: the floor (a `NumberStepper`), languages (a m
 lists submit a hidden empty entry first so clearing them reaches the server. The card
 opens with the top-100 limit, because every filter applies to the streams shrkbot sees.
 `TwitchCategory::PreviewSamples` shows a sample streamer in the previews, since the
-watch's name is the category, not a channel. Box art is portrait, so `WatchImage` has a
+watch's name is the category, not a channel, and puts that category in `{category}`. Box art is portrait, so `WatchImage` has a
 `twitch_category` shape.
 
 ### One card per stream and channel

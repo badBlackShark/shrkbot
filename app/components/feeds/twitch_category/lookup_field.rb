@@ -13,7 +13,6 @@ class Components::Feeds::TwitchCategory::LookupField < Components::Base
       name: @name,
       server_configuration: @config,
       placeholder: t(".placeholder"),
-      multiple: false,
       max_items: 1,
       selected: [::Feeds::Twitch::CategoryValue.parse(@value)].compact,
       aria_label: t(".label"),

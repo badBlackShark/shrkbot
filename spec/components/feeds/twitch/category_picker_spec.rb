@@ -7,7 +7,7 @@ RSpec.describe Components::Feeds::Twitch::CategoryPicker do
 
   subject(:select) do
     Nokogiri::HTML.fragment(
-      described_class.new(name: "picks[]", server_configuration:, placeholder: "Pick", multiple: true, max_items: 3, selected:, error_id:).render_in(view_context)
+      described_class.new(name: "picks[]", server_configuration:, placeholder: "Pick", max_items: 3, selected:, error_id:).render_in(view_context)
     ).at_css("select")
   end
 
