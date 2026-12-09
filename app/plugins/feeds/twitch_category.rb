@@ -80,7 +80,7 @@ module Feeds
         .demanding(%w[Integrations::Twitch::StreamStarted])
         .find_by(server_configuration_id: subscription.server_configuration_id, watch_id: event.watch_id)
 
-      direct.present? && Twitch.accepts?(direct, event)
+      direct.present? && StoryPick.new(subscription: direct, event:).eligible?
     end
     private_class_method :direct_follow_owns?
   end

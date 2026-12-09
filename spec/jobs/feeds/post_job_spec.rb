@@ -7,7 +7,7 @@ RSpec.describe Feeds::PostJob do
   subject(:perform) { described_class.perform_now(subscription, event) }
 
   let(:watch) { create(:integration_watch) }
-  let(:subscription) { create(:feed_subscription, :active, watch:) }
+  let!(:subscription) { create(:feed_subscription, :active, watch:) }
   let(:subscribed_types) { %w[Integrations::Steam::PatchNotesPublished Integrations::Steam::ArticlePublished] }
   let!(:patch_notes) { create(:steam_news_event, watch:, story_key: "story-1") }
   let!(:article) { create(:steam_article_event, watch:, story_key: "story-1") }
