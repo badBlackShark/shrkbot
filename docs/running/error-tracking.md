@@ -64,5 +64,5 @@ every plan.
 
 ## Local setup
 
-Put the DSN in `.env` as `SENTRY_DSN`. Development sends; the test suite never
-does, although it loads the same `.env`.
+Only production sends. Development and the test suite never do, even with
+`SENTRY_DSN` set in `.env`.
