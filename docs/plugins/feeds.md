@@ -164,7 +164,11 @@ are no preview routes for these pages.
   `Servers::Twitch::CategoriesController#index`; the controller's `searchUrl` mode loads
   matches as the user types (`lib/category_options.js`). The endpoint returns
   `Feeds::Twitch::CategorySearch` results as JSON (`503` with `[]` when Twitch fails).
-  The search caches per lowercased query for a day through `Feeds::CachedFetch`. Each
+  The search caches per lowercased query for a day through `Feeds::CachedFetch`. Twitch's
+  own order puts loose matches first, so the results are re-sorted: the exact name (case,
+  spaces and punctuation ignored), then the name without a leading "The"/"A"/"An", then
+  names starting with the query, then names with a word starting with it, then the rest,
+  each group in Twitch's order. Each
   option's value is `Feeds::Twitch::CategoryValue.dump` (`{"id","name"}` as JSON, id
   first), so saved and searched options match; the controller `parse`s the values and
   drops any it can't read. The search clears its text after each pick
