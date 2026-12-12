@@ -552,9 +552,9 @@ en:
         stream_counter:
           counting: Counting streams…
           failed: Couldn't reach Twitch to count streams. Reload the page to try again.
-          many: With these settings, %{number} streams would post right now.
-          none: With these settings, no streams would post right now.
-          one: With these settings, 1 stream would post right now.
+          matched: 'Live streams in %{category} that match these filters right now:
+            %{count} of %{total}'
+          none: No streams in %{category} are live right now.
       volume_line:
         counts:
           announcement_published:

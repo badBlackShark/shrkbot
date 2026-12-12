@@ -149,8 +149,8 @@ reason `SubscriptionRow` shows no post-type badges for a source with one type.
 lists submit a hidden empty entry first so clearing them reaches the server. The card
 opens with the top-100 limit and the note that streams already live when the category was
 followed are skipped (`subscribed_since`, see Following since).
-Under the title, `TwitchCategory::StreamCounter` says how many of those streams would post
-right now with the settings on screen. The `category-counter` controller fetches the
+`TwitchCategory::StreamCounter` opens that callout: how many of the category's live top-100
+streams match the filters on screen right now, out of how many are live. The `category-counter` controller fetches the
 category's top-100 sample once from `Servers::Twitch::Categories::StreamsController`
 (`Feeds::TwitchCategory::StreamSample` over `CategoryStreams#current`: the minute poll's
 cache, else one Helix call) and recounts in the browser (`lib/category_count`) on every form

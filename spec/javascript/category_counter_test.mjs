@@ -55,11 +55,11 @@ test("normaliseLogin trims surrounding whitespace", () => {
   assert.equal(normaliseLogin("  @SomeOne "), "someone")
 })
 
-test("sentence picks the none, one and many wording", () => {
-  const strings = { none: "none", one: "one", many: "{number} many" }
-  assert.equal(sentence(0, strings), "none")
-  assert.equal(sentence(1, strings), "one")
-  assert.equal(sentence(4, strings), "4 many")
+test("sentence fills the count and the total, or says nothing is live", () => {
+  const strings = { none: "nothing live", matched: "matching: {count} of {total}" }
+  assert.equal(sentence(0, 0, strings), "nothing live")
+  assert.equal(sentence(0, 5, strings), "matching: 0 of 5")
+  assert.equal(sentence(3, 5, strings), "matching: 3 of 5")
 })
 
 test("readFilters reads the stepper and the picked options, ignoring the hidden blanks", () => {
@@ -84,8 +84,7 @@ function mount() {
     <form>
       <input name="subscription[min_viewers]" value="0">
       <p data-controller="category-counter" data-category-counter-url-value="/streams"
-         data-category-counter-none-value="none" data-category-counter-one-value="one"
-         data-category-counter-many-value="{number} many" data-category-counter-failed-value="failed">Counting</p>
+         data-category-counter-none-value="none" data-category-counter-matched-value="{count} of {total}" data-category-counter-failed-value="failed">Counting</p>
     </form>`
   return { floor: document.querySelector("input"), output: document.querySelector("p") }
 }
@@ -101,8 +100,7 @@ function mountPickers() {
         <option value="alpha">alpha</option><option value="beta">beta</option>
       </select>
       <p data-controller="category-counter" data-category-counter-url-value="/streams"
-         data-category-counter-none-value="none" data-category-counter-one-value="one"
-         data-category-counter-many-value="{number} many" data-category-counter-failed-value="failed">Counting</p>
+         data-category-counter-none-value="none" data-category-counter-matched-value="{count} of {total}" data-category-counter-failed-value="failed">Counting</p>
     </form>`
   const pick = (name, values) => {
     const select = document.querySelector(`select[name='${name}']`)
@@ -123,11 +121,11 @@ test("the controller counts once loaded and again when the floor moves", async (
   globalThis.fetch = async () => ({ ok: true, json: async () => ROWS })
   const { floor, output } = mount()
   await settle()
-  assert.equal(output.textContent, "4 many")
+  assert.equal(output.textContent, "4 of 4")
 
   floor.value = "50"
   floor.dispatchEvent(new Event("input", { bubbles: true }))
-  assert.equal(output.textContent, "one")
+  assert.equal(output.textContent, "1 of 4")
 })
 
 test("the controller shows the failure text and does not retry", async () => {
@@ -148,10 +146,10 @@ test("picking languages recounts from the select's own selection", async () => {
   globalThis.fetch = async () => ({ ok: true, json: async () => ROWS })
   const { pick, output } = mountPickers()
   await settle()
-  assert.equal(output.textContent, "4 many")
+  assert.equal(output.textContent, "4 of 4")
 
   pick("subscription[languages][]", ["de"])
-  assert.equal(output.textContent, "one")
+  assert.equal(output.textContent, "1 of 4")
 })
 
 test("picking excluded channels recounts from the select's own selection", async () => {
@@ -160,5 +158,5 @@ test("picking excluded channels recounts from the select's own selection", async
   await settle()
 
   pick("subscription[excluded_channels][]", ["alpha", "beta"])
-  assert.equal(output.textContent, "2 many")
+  assert.equal(output.textContent, "2 of 4")
 })
