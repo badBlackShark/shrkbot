@@ -37,7 +37,7 @@ RSpec.describe "Twitch category follows", type: :request do
         lookup
 
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include("Add a category", "Look up")
+        expect(response.body).to include("Add a category", "Continue")
         expect(response.body).not_to include("translation missing")
         expect(page.at_css("select[name=category]")["data-tom-select-search-url-value"]).to eq(server_twitch_categories_path(guild.id))
         expect(page.at_css("input[type=text][name=category]")).to be_nil
@@ -86,13 +86,12 @@ RSpec.describe "Twitch category follows", type: :request do
     end
 
     context "when Twitch resolves the category" do
-      it "renders the follow form with its one post type off and the filters" do
+      it "renders the follow form with live posts always on and the filters" do
         lookup
 
-        expect(response.body).to include("Grand Theft Auto V", "Follow Grand Theft Auto V", "Not this one?", "100 most-watched streams")
+        expect(response.body).to include("Grand Theft Auto V", "Follow Grand Theft Auto V", "Not this one?", "100 most-watched streams", "already live when you save")
         expect(response.body).not_to include("translation missing")
-        expect(page.at_css(%(input[type=checkbox][name="subscription[event_types][#{live}]"]))["checked"]).to be_nil
-        expect(page.css("input[type=checkbox][name^='subscription[event_types]']").size).to eq(1)
+        expect(page.css("input[name^='subscription[event_types]']").map { |input| [input["type"], input["name"], input["value"]] }).to eq([["hidden", "subscription[event_types][#{live}]", "1"]])
       end
 
       it "has one role for the follow, no per-type role, and every filter" do
@@ -234,7 +233,7 @@ RSpec.describe "Twitch category follows", type: :request do
       expect(page.css(%(select[name="subscription[languages][]"] option[selected])).map(&:text)).to eq(["German"])
       expect(page.css(%(select[name="subscription[excluded_channels][]"] option[selected])).map(&:text)).to eq(["loud_one"])
       expect(page.at_css(%(input[name="subscription[switched_away]"]))["value"]).to eq("delete")
-      expect(page.at_css(%(input[type=checkbox][name="subscription[event_types][#{live}]"]))["checked"]).to be_present
+      expect(response.body).to include("already live when you followed this category")
     end
 
     it "links out to the category and back to the categories tab" do

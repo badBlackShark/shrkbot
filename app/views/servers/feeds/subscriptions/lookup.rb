@@ -31,7 +31,7 @@ class Views::Servers::Feeds::Subscriptions::Lookup < Views::Base
       render Components::FieldLabel.new { t(".#{@source.key}.label") }
       render lookup_field.new(name: @lookup_param, value: @input, server_configuration: @config, error_id: (ERROR_ID if problem?))
       problem_message
-      div(class: "flex justify-end") { render Components::Button.new(label: t(".submit"), type: "submit") }
+      div(class: "flex justify-end") { render Components::Button.new(label: t(".#{@source.key}.submit"), type: "submit") }
     end
   end
 

@@ -79,7 +79,7 @@ RSpec.describe "Twitch config", type: :request do
             twitch_page
 
             expect(heading).to eq("Twitch")
-            expect(response.body).to include("Announces when the Twitch channels you follow go live, and posts their highlights, uploads, and clips.")
+            expect(response.body).to include("Announces live streams from the Twitch channels and categories you follow, and posts the highlights, uploads, and clips of those channels.")
           end
         end
       end

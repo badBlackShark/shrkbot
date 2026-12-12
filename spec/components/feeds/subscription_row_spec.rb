@@ -47,9 +47,9 @@ RSpec.describe Components::Feeds::SubscriptionRow do
       expect(text).to include("Twitch hasn't answered for this category since", "resumes posting once Twitch answers.")
     end
 
-    it "shows the follow's role and its one post type" do
+    it "shows the follow's role and no post-type badge, since a category follow has one type" do
       expect(text).to include("pings @Streams")
-      expect(badges).to include("Going live")
+      expect(badges).not_to include(a_string_starting_with("Going live"))
     end
   end
 

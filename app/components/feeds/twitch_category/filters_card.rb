@@ -11,7 +11,7 @@ class Components::Feeds::TwitchCategory::FiltersCard < Components::Base
   def view_template
     render Components::Card.new(class: "flex flex-col gap-5") do
       h2(class: "font-semibold") { t(".title") }
-      render(Components::Callout.new) { t(".top_streams") }
+      render(Components::Callout.new) { "#{t(".top_streams")} #{already_live}" }
       min_viewers_field
       languages_field
       excluded_field
@@ -19,6 +19,10 @@ class Components::Feeds::TwitchCategory::FiltersCard < Components::Base
   end
 
   private
+
+  def already_live
+    @subscription.persisted? ? t(".already_live_saved") : t(".already_live_new")
+  end
 
   def settings
     @subscription.settings
@@ -67,7 +71,6 @@ class Components::Feeds::TwitchCategory::FiltersCard < Components::Base
         multiple: true,
         controller_data: {tom_select_create_value: true, tom_select_placeholder_value: t(".excluded_placeholder")}
       )
-      render Components::FieldHelp.new { t(".excluded_help") }
     end
   end
 
