@@ -30,8 +30,7 @@ export function readFilters(form) {
   }
 }
 
-export function sentence(count, strings) {
-  if (count === 0) return strings.none
-  if (count === 1) return strings.one
-  return strings.many.replace("{number}", count)
+export function sentence(count, total, strings) {
+  if (total === 0) return strings.none
+  return strings.matched.replace("{count}", count).replace("{total}", total)
 }

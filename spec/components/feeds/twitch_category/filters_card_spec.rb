@@ -13,10 +13,11 @@ RSpec.describe Components::Feeds::TwitchCategory::FiltersCard do
 
   before { subscription.settings.assign_attributes(min_viewers: 25, languages: %w[de en], excluded_channels: %w[streamer_one]) }
 
-  it "counts the streams that would post, above the filters" do
+  it "opens with the live count for the category, in a callout of its own" do
     counter = document.at_css("[data-controller='category-counter']")
 
     expect(counter["data-category-counter-url-value"]).to end_with("/twitch/categories/#{subscription.watch.external_id}/streams")
+    expect(counter.parent.children.map(&:name)).to eq(["p"])
     expect(document.text.index("Counting streams")).to be < document.text.index("Only post streams with at least")
   end
 

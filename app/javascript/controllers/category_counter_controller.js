@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { countStreams, readFilters, sentence } from "lib/category_count"
 
 export default class extends Controller {
-  static values = { url: String, none: String, one: String, many: String, failed: String }
+  static values = { url: String, none: String, matched: String, failed: String }
 
   async connect() {
     this.form = this.element.closest("form")
@@ -34,7 +34,7 @@ export default class extends Controller {
 
   counted() {
     const count = countStreams(this.rows, readFilters(this.form))
-    return sentence(count, { none: this.noneValue, one: this.oneValue, many: this.manyValue })
+    return sentence(count, this.rows.length, { none: this.noneValue, matched: this.matchedValue })
   }
 
   show(text) {
