@@ -19,6 +19,27 @@ RSpec.describe Feeds::Twitch::CategorySearch do
     expect(categories).to have_received(:search).with("Mine")
   end
 
+  context "when Twitch ranks loose matches above the category typed" do
+    let(:query) { "the bazaar" }
+    let(:games) do
+      ["Bazaar Tycoon", "The Elder Scrolls Online", "Grand Bazaar Rush", "The Bazaar", "TheBazaarGame"].each_with_index.map do |name, index|
+        Integrations::Twitch::Game.new(id: index.to_s, name:, box_art_url: "https://example.test/box.jpg")
+      end
+    end
+
+    it "puts the exact name first, then names that start with it, then the rest in Twitch's order" do
+      expect(results.pluck("name")).to eq(["The Bazaar", "TheBazaarGame", "Bazaar Tycoon", "The Elder Scrolls Online", "Grand Bazaar Rush"])
+    end
+
+    context "when the query is one word of the name" do
+      let(:query) { "bazaar" }
+
+      it "puts the name without its leading article first, then prefixes, then names with a word starting with it" do
+        expect(results.pluck("name")).to eq(["The Bazaar", "Bazaar Tycoon", "Grand Bazaar Rush", "The Elder Scrolls Online", "TheBazaarGame"])
+      end
+    end
+  end
+
   context "with a query longer than the bound" do
     let(:query) { "a" * 150 }
 
