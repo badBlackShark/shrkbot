@@ -11,7 +11,14 @@ class Components::Feeds::TwitchCategory::FiltersCard < Components::Base
   def view_template
     render Components::Card.new(class: "flex flex-col gap-5") do
       h2(class: "font-semibold") { t(".title") }
-      render(Components::Callout.new) { "#{t(".top_streams")} #{already_live}" }
+      render(Components::Callout.new) do
+        render Components::Feeds::TwitchCategory::StreamCounter.new(
+          server_configuration: @subscription.server_configuration,
+          category_id: @subscription.watch.external_id,
+          category_name: @subscription.watch.name
+        )
+        p { "#{t(".top_streams")} #{already_live}" }
+      end
       min_viewers_field
       languages_field
       excluded_field

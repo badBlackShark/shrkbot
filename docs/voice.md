@@ -612,6 +612,7 @@ reviewed every page; `git show 3.14.0:docs/voice.md` has the rows from before.
 | `Delete the post` when the stream switches category | `Delete until it switches back` | The post comes back when the category does. |
 | `Announces when the Twitch channels you follow go live, and posts their highlights, uploads, and clips.` | `Announces live streams from the Twitch channels and categories you follow, and posts the highlights, uploads, and clips of those channels.` | Categories shipped. A category does not go live, so the verb moved to the streams. |
 | `shrkbot keeps trying every hour` for a broken category | `shrkbot keeps trying every minute` | Categories are checked every minute. |
+| `With these settings, 4 streams would post right now.` | `Live streams in %{category} that match these filters right now: 4 of 23` | Streams don't post; shrkbot does. "Would post" was also false for streams already live when the follow is saved, which are skipped. The total shows what the filters cut. |
 
 ### Failures and prerequisites
 

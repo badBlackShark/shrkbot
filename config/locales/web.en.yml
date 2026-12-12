@@ -549,6 +549,12 @@ en:
         preview_samples:
           streamer: SomeStreamer
           title: First run of the day
+        stream_counter:
+          counting: Counting streams…
+          failed: Couldn't reach Twitch to count streams. Reload the page to try again.
+          matched: 'Live streams in %{category} that match these filters right now:
+            %{count} of %{total}'
+          none: No streams in %{category} are live right now.
       volume_line:
         counts:
           announcement_published:
