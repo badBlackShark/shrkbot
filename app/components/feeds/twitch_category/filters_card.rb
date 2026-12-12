@@ -11,7 +11,7 @@ class Components::Feeds::TwitchCategory::FiltersCard < Components::Base
   def view_template
     render Components::Card.new(class: "flex flex-col gap-5") do
       h2(class: "font-semibold") { t(".title") }
-      render(Components::Callout.new(variant: :neutral)) { t(".top_streams") }
+      render(Components::Callout.new) { t(".top_streams") }
       min_viewers_field
       languages_field
       excluded_field

@@ -136,8 +136,9 @@ search as the filter), else `Components::Feeds::LookupTextField`. The picker sub
 `CategoryValue` dump as `category`; `lookup_reference` reduces it to the id.
 
 The form (`TwitchCategory::SubscriptionFields`) is `DestinationCard` (the follow's one
-role), one Live `EventTypeSetting` whose `TwitchCategory::TypeFields` has no role override
-(a category follow has one post type, so the follow's role is the only one) but keeps the
+role), one Live `EventTypeSetting` whose `TwitchCategory::TypeFields` has no channel or role
+override (a category follow has one post type, so the follow's channel and role are the only
+ones) but keeps the
 viewer and preview-frame toggles, `Twitch::EndModeField` and `Twitch::SwitchedAwayField`,
 and `TwitchCategory::FiltersCard`: the floor (a `NumberStepper`), languages (a multiple
 `TomSelect` over `Feeds::TwitchCategory::LANGUAGES`, names in

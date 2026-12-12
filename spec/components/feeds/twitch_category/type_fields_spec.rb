@@ -11,9 +11,9 @@ RSpec.describe Components::Feeds::TwitchCategory::TypeFields do
   let(:event_type) { "Integrations::Twitch::StreamStarted" }
   let(:document) { Nokogiri::HTML.fragment(html) }
 
-  it "has the channel override but no role override, since the follow has one role" do
-    expect(document.css("select").map { |select| select["name"] }).to eq(["subscription[choices][#{event_type}][channel_id]"])
-    expect(document.text).not_to include("Role override")
+  it "has no channel or role override, since the follow has one post type" do
+    expect(document.css("select")).to be_empty
+    expect(document.text).not_to include("Channel override", "Role override")
   end
 
   it "toggles the viewer count and the preview frame" do
