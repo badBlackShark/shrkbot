@@ -68,8 +68,8 @@ RSpec.describe "Sentry configuration" do
   describe "sending" do
     subject(:environments) { configuration.enabled_environments }
 
-    it "never happens from the test suite, which loads the same .env as development" do
-      expect(environments).not_to include("test")
+    it "happens from production only, so local runs and the test suite, which load the same .env, never report or check in" do
+      expect(environments).to eq(["production"])
     end
   end
 
@@ -81,10 +81,6 @@ RSpec.describe "Sentry configuration" do
 
     it "watches exactly one recurring task, because the plan has one monitor seat" do
       expect(monitored).to eq(["integrations_stranded_event_dispatch"])
-    end
-
-    it "checks in from production only, so a stopped development box never alerts" do
-      expect(configuration.enabled_patches).not_to include(:solid_queue_recurring)
     end
   end
 end
