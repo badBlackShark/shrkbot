@@ -11,7 +11,6 @@ class Components::Feeds::TwitchCategory::FiltersCard < Components::Base
   def view_template
     render Components::Card.new(class: "flex flex-col gap-5") do
       h2(class: "font-semibold") { t(".title") }
-      render(Components::Callout.new) { "#{t(".top_streams")} #{already_live}" }
       min_viewers_field
       languages_field
       excluded_field
@@ -20,28 +19,21 @@ class Components::Feeds::TwitchCategory::FiltersCard < Components::Base
 
   private
 
-  def already_live
-    @subscription.persisted? ? t(".already_live_saved") : t(".already_live_new")
-  end
-
   def settings
     @subscription.settings
   end
 
   def min_viewers_field
-    div do
-      render Components::InlineField.new(label: t(".min_viewers_label")) do
-        render Components::NumberStepper.new(
-          name: "subscription[min_viewers]",
-          value: settings.min_viewers,
-          label: t(".min_viewers_label"),
-          min: 0,
-          default: column_default(::Feeds::TwitchCategory::Settings, "min_viewers"),
-          unit: t(".min_viewers_unit"),
-          input_class: "w-16"
-        )
-      end
-      render Components::FieldHelp.new { t(".min_viewers_help") }
+    render Components::InlineField.new(label: t(".min_viewers_label")) do
+      render Components::NumberStepper.new(
+        name: "subscription[min_viewers]",
+        value: settings.min_viewers,
+        label: t(".min_viewers_label"),
+        min: 0,
+        default: column_default(::Feeds::TwitchCategory::Settings, "min_viewers"),
+        unit: t(".min_viewers_unit"),
+        input_class: "w-16"
+      )
     end
   end
 
@@ -56,7 +48,6 @@ class Components::Feeds::TwitchCategory::FiltersCard < Components::Base
         multiple: true,
         controller_data: {tom_select_placeholder_value: t(".languages_placeholder")}
       )
-      render Components::FieldHelp.new { t(".languages_help") }
     end
   end
 
@@ -69,7 +60,7 @@ class Components::Feeds::TwitchCategory::FiltersCard < Components::Base
         options: excluded_options,
         selected: settings.excluded_channels,
         multiple: true,
-        controller_data: {tom_select_create_value: true, tom_select_placeholder_value: t(".excluded_placeholder")}
+        controller_data: {tom_select_create_value: true, tom_select_delimiter_value: " "}
       )
     end
   end

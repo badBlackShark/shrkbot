@@ -13,11 +13,6 @@ RSpec.describe Components::Feeds::TwitchCategory::FiltersCard do
 
   before { subscription.settings.assign_attributes(min_viewers: 25, languages: %w[de en], excluded_channels: %w[streamer_one]) }
 
-  it "says what the filters see before offering them" do
-    expect(document.text).to include("100 most-watched streams")
-    expect(document.text.index("100 most-watched")).to be < document.text.index("Only post streams with at least")
-  end
-
   it "holds the stored floor in a stepper that can't go below zero" do
     input = document.at_css("input[name='subscription[min_viewers]']")
 
@@ -34,8 +29,9 @@ RSpec.describe Components::Feeds::TwitchCategory::FiltersCard do
     expect(languages.css("option").map { |option| option["value"] }).to match_array(Feeds::TwitchCategory::LANGUAGES)
   end
 
-  it "lets excluded channels be typed in, with the stored ones preselected" do
+  it "lets excluded channels be typed in, each ended by a space, with the stored ones preselected" do
     expect(excluded).to have_attribute("data-tom-select-create-value")
+    expect(excluded["data-tom-select-delimiter-value"]).to eq(" ")
     expect(excluded.css("option[selected]").map { |option| option["value"] }).to eq(%w[streamer_one])
   end
 

@@ -491,11 +491,7 @@ en:
           thumbnail_toggle: Show the thumbnail
       twitch_category:
         filters_card:
-          already_live_new: Streams that are already live when you save are skipped.
-          already_live_saved: Streams that were already live when you followed this
-            category are skipped.
-          excluded_label: Never post these channels
-          excluded_placeholder: Type a channel name, then press Enter
+          excluded_label: Ignore these channels
           languages:
             ar: Arabic
             asl: American Sign Language
@@ -532,17 +528,15 @@ en:
             vi: Vietnamese
             zh: Chinese
             zh-hk: Cantonese
-          languages_help: Matched against the language each streamer picked on Twitch.
           languages_label: Only post streams in these languages
           languages_placeholder: Every language
-          min_viewers_help: Only checked before a stream is first posted. The post
-            stays up if the stream drops below it later.
           min_viewers_label: Only post streams with at least
           min_viewers_unit: viewers
           title: Filters
-          top_streams: Only the 100 most-watched streams in a category can be posted.
         live_card:
+          already_live: Streams that are currently live when you follow won't be posted.
           title: Live posts
+          top_streams: shrkbot can only see the top 100 streams per category.
         lookup_field:
           label: Category
           placeholder: Search Twitch categories

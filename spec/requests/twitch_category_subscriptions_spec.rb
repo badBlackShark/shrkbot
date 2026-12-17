@@ -89,7 +89,7 @@ RSpec.describe "Twitch category follows", type: :request do
       it "renders the follow form with live posts always on and the filters" do
         lookup
 
-        expect(response.body).to include("Grand Theft Auto V", "Follow Grand Theft Auto V", "Not this one?", "100 most-watched streams", "already live when you save")
+        expect(response.body).to include("Grand Theft Auto V", "Follow Grand Theft Auto V", "Not this one?", "top 100 streams per category", "currently live when you follow")
         expect(response.body).not_to include("translation missing")
         expect(page.css("input[name^='subscription[event_types]']").map { |input| [input["type"], input["name"], input["value"]] }).to eq([["hidden", "subscription[event_types][#{live}]", "1"]])
       end
@@ -233,7 +233,7 @@ RSpec.describe "Twitch category follows", type: :request do
       expect(page.css(%(select[name="subscription[languages][]"] option[selected])).map(&:text)).to eq(["German"])
       expect(page.css(%(select[name="subscription[excluded_channels][]"] option[selected])).map(&:text)).to eq(["loud_one"])
       expect(page.at_css(%(input[name="subscription[switched_away]"]))["value"]).to eq("delete")
-      expect(response.body).to include("already live when you followed this category")
+      expect(response.body).not_to include("currently live when you follow")
     end
 
     it "links out to the category and back to the categories tab" do

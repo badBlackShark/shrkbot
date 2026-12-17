@@ -137,18 +137,18 @@ search as the filter), else `Components::Feeds::LookupTextField`. The picker sub
 
 The form (`TwitchCategory::SubscriptionFields`) is `DestinationCard` (the follow's one
 role), `TwitchCategory::LiveCard` and `TwitchCategory::FiltersCard`. A category follow has
-one post type, so `LiveCard` is a plain card with no toggle or disclosure: it submits Live as
-a hidden field and renders `Feeds::EventTypeBody` (shared with `EventTypeSetting`) with
+one post type, so `LiveCard` is a plain card with no toggle or disclosure. It opens with the
+top-100 limit and, before the follow is saved, the note that streams live at that moment
+won't be posted (`subscribed_since`, see Following since), submits Live as a hidden field, and renders `Feeds::EventTypeBody` (shared with `EventTypeSetting`) with
 `TwitchCategory::TypeFields`, which has no channel or role override but keeps the viewer and
 preview-frame toggles, `Twitch::EndModeField` and `Twitch::SwitchedAwayField`. For the same
 reason `SubscriptionRow` shows no post-type badges for a source with one type.
 `FiltersCard` holds the floor (a `NumberStepper`), languages (a multiple
 `TomSelect` over `Feeds::TwitchCategory::LANGUAGES`, names in
 `components.feeds.twitch_category.filters_card.languages`) and excluded channels (a
-`TomSelect` with `create`; names are normalised on assignment, never looked up). Both
-lists submit a hidden empty entry first so clearing them reaches the server. The card
-opens with the top-100 limit and the note that streams already live when the category was
-followed are skipped (`subscribed_since`, see Following since).
+`TomSelect` with `create` and a space `delimiter`, since Twitch names have no spaces; names
+are normalised on assignment, never looked up). Both lists submit a hidden empty entry first
+so clearing them reaches the server.
 `TwitchCategory::PreviewSamples` shows a sample streamer in the previews, since the
 watch's name is the category, not a channel, and puts that category in `{category}`. Box art is portrait, so `WatchImage` has a
 `twitch_category` shape.

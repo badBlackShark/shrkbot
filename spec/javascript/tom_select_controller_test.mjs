@@ -46,3 +46,13 @@ test("the focus node carries the label, the error and its message", async () => 
     ["Category", "true", "problem"]
   )
 })
+
+test("a create field with a space delimiter adds the typed entry when space is pressed", async () => {
+  const select = await connect('multiple data-tom-select-create-value="true" data-tom-select-delimiter-value=" "')
+  select.setTextboxValue("some_streamer")
+  const space = new KeyboardEvent("keypress", { key: " ", bubbles: true })
+  Object.defineProperty(space, "keyCode", { value: 32 })
+  select.control_input.dispatchEvent(space)
+
+  assert.deepEqual(select.items, ["some_streamer"])
+})

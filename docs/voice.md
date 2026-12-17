@@ -200,8 +200,8 @@ not post, use, decide, or see. Name shrkbot as the actor, or use the passive whe
 the actor is obvious.
 
 ```
-Only the 100 most-watched streams in a category can be posted.
-Matched against the language each streamer picked on Twitch.
+shrkbot can only see the top 100 streams per category.
+Streams that are currently live when you follow won't be posted.
 ```
 
 **Advice reads as advice.** When the reader has a choice, recommend. Do not
@@ -536,6 +536,7 @@ reviewed every page; `git show 3.14.0:docs/voice.md` has the rows from before.
 | `Live` / `Highlights` / `Uploads` | `Going live` / `New highlight` / `New upload` | Plain nouns read as page sections. The new labels name the moment a post is made. |
 | `Look up` after picking a Twitch category | `Continue` | The pick already found the category, so nothing is looked up. |
 | A collapsible `Going live` card with a toggle on a category follow | A plain `Live posts` card | A category follow has one post type. Switching it off would leave a follow that does nothing. |
+| `Never post these channels` + placeholder `Type a channel name, then press Enter` | `Ignore these channels`, no placeholder | Twitch names have no spaces, so space ends a name, and the field needs no instructions. "Never post" restated the filter card's job. |
 | `Enabled` / `Disabled` beside the tournament toggle | `Subscribed` / `Not subscribed` | The toggle sets whether this server follows the tournament. The plugin switch keeps `Enabled`. |
 | `Decided game` + `Used when one player won.` | `A player won` | The label now says when the template is used. |
 | `Game with a video` + `... Keep it spoiler-free - no winner, turn or method.` | `Result with a video` + `If a result comes with a video, this template is used over the other two. Keeping it spoiler-free is highly recommended.` | It is a result, not a game. The spoiler advice is advice, not a rule the form enforces. |
@@ -573,9 +574,10 @@ reviewed every page; `git show 3.14.0:docs/voice.md` has the rows from before.
 | The clip-volume warning and the 48-hour note, inside the settings of a clip type | `Big channels get dozens to hundreds of clips per stream, and each one is a post.` / `Only clips featured within 48 hours of being made get posted.`, as each card's help | Both help decide whether to turn the type on, so hiding them until it was on defeated them. |
 | `Works, but has not been tested widely yet. Report problems to @%{owner} on Discord.` | `You might experience some bugs. Please report them to @%{owner} on Discord or via %{email}.` | It hedged twice around a plain warning. |
 | `Where the post comes from, such as Community Announcements or a news site.` | `Where the post comes from, e.g. Community Announcements or a news site.` | A token hint is read in passing. `e.g.` is the short form of the same thing. |
-| `shrkbot sees only the 100 most-watched streams in a category, and the filters below apply to those.` | `Only the 100 most-watched streams in a category can be posted.` | It described what shrkbot reads from Twitch instead of what the reader gets. |
-| `Uses the language each streamer picked on Twitch.` | `Matched against the language each streamer picked on Twitch.` | The filter doesn't use anything; shrkbot matches. |
-| `Only decides when a stream first posts. A stream that falls below it keeps its post.` | `Only checked before a stream is first posted. The post stays up if the stream drops below it later.` | Streams don't post. |
+| `shrkbot sees only the 100 most-watched streams in a category, and the filters below apply to those.`, atop the filters | `shrkbot can only see the top 100 streams per category.`, atop Live posts | The limit decides which streams can be posted at all, not what the filters do. A passive rewrite, `Only the 100 most-watched streams in a category can be posted.`, read worse than naming shrkbot. |
+| `Streams that were already live when you followed this category are skipped.` on a saved category follow | Deleted. `Streams that are currently live when you follow won't be posted.` stays on the new-follow page. | After saving, the moment it describes is over, so it explained nothing the reader can act on. |
+| `Uses the language each streamer picked on Twitch.` | Deleted. | Where a stream's language comes from is what a reader assumes. A rewrite to `Matched against ...` fixed the agency and kept a line with no job. |
+| `Only decides when a stream first posts. A stream that falls below it keeps its post.` | Deleted. | A post staying up when the viewer count drops is what a reader expects. |
 | `Names are matched as typed, never looked up. If a streamer renames their channel, it stops matching.` | Deleted. | A renamed channel needing a new name is obvious, and "never looked up" described the mechanism. |
 | `{category}`: `The category.` | `The game or category.` | It restated the token. Now the same as on channel follows. |
 
