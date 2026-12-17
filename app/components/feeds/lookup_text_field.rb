@@ -5,6 +5,10 @@ class Components::Feeds::LookupTextField < Components::Base
     "text-text-primary placeholder:text-text-secondary focus:border-accent focus:outline-none " \
     "focus:ring-3 focus:ring-[var(--focus-ring)] aria-invalid:border-danger"
 
+  def self.submits_on_pick?
+    false
+  end
+
   def initialize(name:, value:, error_id:, **)
     @name = name
     @value = value

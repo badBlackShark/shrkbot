@@ -75,3 +75,17 @@ test("an option keeps its label in one inline element, so highlighting can't dro
 
   assert.deepEqual([...select.getOption("a").children].map((child) => [child.tagName, child.textContent]), [["SPAN", "A"]])
 })
+
+test("a select that submits on pick sends its form with the picked value", async () => {
+  document.body.innerHTML = '<form><select data-controller="tom-select" data-tom-select-submit-on-pick-value="true"><option value="">-</option><option value="a">A</option></select></form>'
+  const sent = []
+  document.querySelector("form").addEventListener("submit", (event) => {
+    event.preventDefault()
+    sent.push(document.querySelector("select").value)
+  })
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  const select = application.getControllerForElementAndIdentifier(document.querySelector("select"), "tom-select").select
+  select.addItem("a")
+
+  assert.deepEqual(sent, ["a"])
+})

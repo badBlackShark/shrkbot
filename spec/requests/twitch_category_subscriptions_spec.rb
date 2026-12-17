@@ -37,7 +37,9 @@ RSpec.describe "Twitch category follows", type: :request do
         lookup
 
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include("Add a category", "Continue")
+        expect(response.body).to include("Add a category")
+        expect(page.at_css("form:has(select[name=category]) button[type=submit]")).to be_nil
+        expect(page.at_css("select[name=category]")).to have_attribute("data-tom-select-submit-on-pick-value")
         expect(response.body).not_to include("translation missing")
         expect(page.at_css("select[name=category]")["data-tom-select-search-url-value"]).to eq(server_twitch_categories_path(guild.id))
         expect(page.at_css("input[type=text][name=category]")).to be_nil

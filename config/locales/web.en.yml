@@ -1158,7 +1158,6 @@ en:
                 not_found: Twitch has no such category. Pick another one.
                 unavailable: Twitch didn't answer. Try again in a minute.
               label: Category
-              submit: Continue
               title: Add a category
           new:
             cancel: Cancel

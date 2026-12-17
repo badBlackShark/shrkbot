@@ -11,7 +11,7 @@ const optionLabel = (data, escape) => `<span>${escape(data.text)}</span>`
 const plainOption = (data, escape) => `<div>${optionLabel(data, escape)}</div>`
 
 export default class extends Controller {
-  static values = { placeholder: String, prefix: String, colorDots: Boolean, lockIcon: String, create: Boolean, searchUrl: String, searchFailed: String, maxItems: Number, fixed: Boolean, delimiter: { type: String, default: "," } }
+  static values = { placeholder: String, prefix: String, colorDots: Boolean, lockIcon: String, create: Boolean, searchUrl: String, searchFailed: String, maxItems: Number, fixed: Boolean, delimiter: { type: String, default: "," }, submitOnPick: Boolean }
 
   connect() {
     this.select = new TomSelect(this.element, {
@@ -28,6 +28,7 @@ export default class extends Controller {
       ...this.fixedOptions()
     })
     this.describeFocusNode()
+    if (this.submitOnPickValue) this.select.on("change", (value) => value && this.element.form.requestSubmit())
   }
 
   fixedOptions() {

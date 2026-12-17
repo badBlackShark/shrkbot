@@ -132,8 +132,10 @@ names (`new_server_twitch_category_subscription_path`) are what `SubscriptionPat
 from `source.key`. The lookup page takes its input field from
 `Components::Feeds::<Source>::LookupField` when one exists
 (`TwitchCategory::LookupField`: a single-select `TomSelect` over the same categories
-search as the filter), else `Components::Feeds::LookupTextField`. The picker submits a
-`CategoryValue` dump as `category`; `lookup_reference` reduces it to the id.
+search as the filter), else `Components::Feeds::LookupTextField`. A field whose
+`submits_on_pick?` is true sends the lookup when an item is picked, and the page renders no
+submit button for it. The category picker does this and submits a `CategoryValue` dump as
+`category`; `lookup_reference` reduces it to the id.
 
 The form (`TwitchCategory::SubscriptionFields`) is `DestinationCard` (the follow's one
 role), `TwitchCategory::LiveCard` and `TwitchCategory::FiltersCard`. A category follow has
