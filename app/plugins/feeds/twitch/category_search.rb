@@ -4,16 +4,17 @@ module Feeds
   class Twitch
     module CategorySearch
       MAX_QUERY = 100
+      SHOWN = 20
       LEADING_ARTICLE = /\A(the|a|an)\s+/i
 
       def self.call(query)
-        term = query.strip.first(MAX_QUERY)
+        term = query.squish.first(MAX_QUERY)
         return [] if term.empty?
 
-        found = CachedFetch.call(["feeds/twitch/category_search/v1", term.downcase], missing: "Twitch category search", failure_ttl: nil) do
+        found = CachedFetch.call(["feeds/twitch/category_search/v2", term.downcase], missing: "Twitch category search", failure_ttl: nil) do
           Integrations::Twitch::Categories.new.search(term).map { |game| {"id" => game.id, "name" => game.name} }
         end
-        found && closest_first(found, term)
+        found && closest_first(found, term).first(SHOWN)
       end
 
       def self.closest_first(categories, term)

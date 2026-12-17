@@ -40,6 +40,20 @@ RSpec.describe Feeds::Twitch::CategorySearch do
     end
   end
 
+  context "when the category typed is far down Twitch's list" do
+    let(:query) { "Dwarf  For" }
+    let(:games) do
+      loose = Array.new(30) { |index| Integrations::Twitch::Game.new(id: index.to_s, name: "Dwarf Thing #{index}", box_art_url: "https://example.test/box.jpg") }
+      loose + [Integrations::Twitch::Game.new(id: "99", name: "Dwarf Fortress", box_art_url: "https://example.test/box.jpg")]
+    end
+
+    it "searches with single spaces and shows the 20 closest, the typed category first" do
+      expect(results.size).to eq(20)
+      expect(results.first["name"]).to eq("Dwarf Fortress")
+      expect(categories).to have_received(:search).with("Dwarf For")
+    end
+  end
+
   context "with a query longer than the bound" do
     let(:query) { "a" * 150 }
 
