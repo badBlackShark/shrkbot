@@ -56,3 +56,22 @@ test("a create field with a space delimiter adds the typed entry when space is p
 
   assert.deepEqual(select.items, ["some_streamer"])
 })
+
+test("a single search select shows its pick as plain text, with no remove button", async () => {
+  const select = await connect('data-tom-select-search-url-value="/search"')
+
+  assert.equal(select.wrapper.classList.contains("plugin-remove_button"), false)
+})
+
+test("a multiple search select gives each pick a remove button", async () => {
+  const select = await connect('multiple data-tom-select-search-url-value="/search"')
+
+  assert.equal(select.wrapper.classList.contains("plugin-remove_button"), true)
+})
+
+test("an option keeps its label in one inline element, so highlighting can't drop the spaces between words", async () => {
+  const select = await connect()
+  select.refreshOptions(false)
+
+  assert.deepEqual([...select.getOption("a").children].map((child) => [child.tagName, child.textContent]), [["SPAN", "A"]])
+})
