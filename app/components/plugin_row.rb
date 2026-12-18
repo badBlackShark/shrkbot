@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class Components::PluginRow < Components::Base
-  include Components::PluginNav
-
   def initialize(server_configuration:, row:)
     @config = server_configuration
     @row = row
@@ -13,7 +11,7 @@ class Components::PluginRow < Components::Base
       identity
       div(class: "ml-auto flex flex-none items-center gap-3") do
         configure_link
-        toggle unless @row.group
+        @row.group ? toggle_slot : toggle
       end
     end
   end
@@ -22,19 +20,13 @@ class Components::PluginRow < Components::Base
 
   def identity
     div(class: "flex min-w-0 flex-[1_1_320px] items-center gap-4") do
-      render Components::PluginTile.new(icon: plugin_icon(@row.key), enabled: @row.enabled)
-      div(class: "min-w-0 flex-1") do
-        div(class: "flex flex-wrap items-center gap-2") do
-          span(class: "font-display font-semibold") { name }
-          if @row.group
-            group_count
-          else
-            render Components::PluginStatusBadge.new(configured: @row.configured, locked: @row.locked)
-          end
-          render Components::BespokeBadge.new if @row.bespoke
-          render Components::PluginBadges.new(key: @row.key)
+      render Components::PluginIdentity.new(key: @row.key, enabled: @row.enabled) do
+        if @row.group
+          group_count
+        else
+          render Components::PluginStatusBadge.new(configured: @row.configured, locked: @row.locked)
         end
-        p(class: "mt-0.5 text-sm leading-[1.5] text-pretty text-text-secondary") { PluginCatalog.description(@row.key) }
+        render Components::BespokeBadge.new if @row.bespoke
       end
     end
   end
@@ -59,6 +51,10 @@ class Components::PluginRow < Components::Base
         submit_on_change: true
       )
     end
+  end
+
+  def toggle_slot
+    span(class: "w-11 flex-none", aria_hidden: "true")
   end
 
   def locked_toggle(checked:, tooltip:)

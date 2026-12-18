@@ -7,18 +7,14 @@ RSpec.describe Components::SiteFooter do
 
   subject(:html) { described_class.new.render_in(view_context) }
 
-  it "links to the source repository" do
-    expect(html).to include("href=\"#{ReleaseInfo::REPO_URL}\"")
-    expect(html).to include("free and open source")
-  end
+  let(:links) { Nokogiri::HTML5.fragment(html).css("nav a").to_h { |link| [link.text, link["href"]] } }
 
-  it "states where shrkbot is developed and hosted" do
-    expect(html).to include("Germany 🇩🇪")
-    expect(html).to include("hosted in Finland 🇫🇮")
-  end
-
-  it "renders the legal links" do
-    expect(html).to include("Privacy policy")
-    expect(html).to include("Imprint")
+  it "links the source repository and the legal pages in one row" do
+    expect(links).to eq(
+      "Free and open source" => ReleaseInfo::REPO_URL,
+      "Privacy policy" => "/privacy",
+      "Terms of service" => "/terms",
+      "Imprint" => "/imprint"
+    )
   end
 end

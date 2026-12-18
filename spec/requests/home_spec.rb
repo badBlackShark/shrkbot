@@ -101,6 +101,6 @@ RSpec.describe "Home", type: :request do
   it "renders the footer link" do
     home
 
-    expect(response.body).to include("free and open source")
+    expect(response.body).to include(I18n.t("components.site_footer.source"))
   end
 end

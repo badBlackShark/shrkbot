@@ -3,7 +3,6 @@
 class Views::Home < Views::Base
   include Phlex::Rails::Helpers::ButtonTo
   include Phlex::Rails::Helpers::ImageTag
-  include Components::PluginNav
 
   PLUGINS = %i[roles welcomes logging moderation reminders lfg steam twitch].freeze
   private_constant :PLUGINS
@@ -80,7 +79,7 @@ class Views::Home < Views::Base
   def plugin_grid
     section(class: "mx-auto max-w-4xl px-6 pb-20") do
       h2(class: "mb-5 text-[11px] font-semibold uppercase tracking-widest text-eyebrow") { t(".plugins_eyebrow") }
-      div(class: "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4") do
+      div(class: "grid grid-cols-1 gap-4 sm:grid-cols-2") do
         PLUGINS.each { |key| plugin_card(key) }
       end
     end
@@ -98,15 +97,8 @@ class Views::Home < Views::Base
   end
 
   def plugin_card(key)
-    render Components::Card.new(href: PluginPaths.preview_for(key), lift: true) do
-      div(class: "mb-3 flex size-10 items-center justify-center rounded-control bg-accent-soft text-accent-soft-fg") do
-        render Components::Icon.new(plugin_icon(key), class: "size-5")
-      end
-      div(class: "flex flex-wrap items-center gap-2") do
-        p(class: "font-display text-sm font-semibold") { t("components.plugin_row.plugin.#{key}.name") }
-        render Components::PluginBadges.new(key:)
-      end
-      p(class: "mt-1 text-sm leading-relaxed text-text-secondary") { PluginCatalog.description(key) }
+    render Components::Card.new(href: PluginPaths.preview_for(key), lift: true, class: "flex items-start gap-4") do
+      render Components::PluginIdentity.new(key:)
     end
   end
 end
