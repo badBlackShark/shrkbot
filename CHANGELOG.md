@@ -64,14 +64,7 @@ This project follows [Semantic Versioning](https://semver.org).
 - A Twilight Struggle result or a short reminder could be lost when its job ran before its data was saved. ([#371](https://github.com/badBlackShark/shrkbot/pull/371))
 - A Steam post that moves to another post type now reaches servers that follow only that type. ([#351](https://github.com/badBlackShark/shrkbot/pull/351))
 - The server list no longer shows an error page when the connection to Discord resets. ([#341](https://github.com/badBlackShark/shrkbot/pull/341))
-- Rails 8.1.4.1 fixes 21 security advisories, and Puma 8.1.1 fixes 7. Puma 8.1 answers 400 to an HTTP/1.1 request without a `Host` header, and rejects paths with an unescaped `{`, `}`, `` ` ``, or `# Changelog
-
-All notable user-facing changes to shrkbot are documented here. Internal
-refactors, tooling, and CI changes are omitted; see the git history for those.
-
-This project follows [Semantic Versioning](https://semver.org).
-
-. ([#349](https://github.com/badBlackShark/shrkbot/pull/349), [#396](https://github.com/badBlackShark/shrkbot/pull/396))
+- Rails 8.1.4.1 fixes 21 security advisories, and Puma 8.1.1 fixes 7. Puma 8.1 answers 400 to an HTTP/1.1 request without a `Host` header, and rejects paths with an unescaped `{`, `}`, `` ` ``, or `\`. ([#349](https://github.com/badBlackShark/shrkbot/pull/349), [#396](https://github.com/badBlackShark/shrkbot/pull/396))
 
 ## [3.13.0] - 2026-10-28
 
