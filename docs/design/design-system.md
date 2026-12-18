@@ -290,7 +290,7 @@ duplicated class strings:
 - **`Components::PluginTile`** — the chamfered identity tile (icon on teal when
   `enabled:`, muted sand otherwise). `size:` (`:sm`/`:md`/`:lg`).
 - **`Components::Callout`** — tinted bordered notice. `variant:` (`:info`/
-  `:neutral`/`:warning`/`:danger`/`:success`) sets colour + default icon.
+  `:warning`/`:danger`/`:success`) sets colour + default icon.
 - **`Components::NumberStepper`** — integer field as one joined 32px control
   `[- | n | +]` with hairlines between segments, `min:`-clamped, and a `unit:` label
   outside the group. An optional `default:` adds a reset segment

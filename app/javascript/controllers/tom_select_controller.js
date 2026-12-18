@@ -5,7 +5,7 @@ import { categoryOptions } from "lib/category_options"
 import { noResultsHtml } from "lib/no_results"
 
 export default class extends Controller {
-  static values = { placeholder: String, prefix: String, colorDots: Boolean, lockIcon: String, create: Boolean, searchUrl: String, searchFailed: String, maxItems: Number, fixed: Boolean }
+  static values = { placeholder: String, prefix: String, colorDots: Boolean, lockIcon: String, create: Boolean, searchUrl: String, searchFailed: String, maxItems: Number, fixed: Boolean, delimiter: { type: String, default: "," } }
 
   connect() {
     this.select = new TomSelect(this.element, {
@@ -16,20 +16,23 @@ export default class extends Controller {
       render: this.renderers(),
       create: this.createValue || false,
       createOnBlur: this.createValue,
+      delimiter: this.delimiterValue,
       persist: this.createValue ? false : undefined,
       ...this.remoteSearch(),
       ...this.fixedOptions()
     })
-    this.labelFocusNode()
+    this.describeFocusNode()
   }
 
   fixedOptions() {
     return this.fixedValue ? { controlInput: null } : {}
   }
 
-  labelFocusNode() {
-    const label = this.element.getAttribute("aria-label")
-    if (label) this.select.focus_node.setAttribute("aria-label", label)
+  describeFocusNode() {
+    for (const name of ["aria-label", "aria-describedby", "aria-invalid"]) {
+      const value = this.element.getAttribute(name)
+      if (value) this.select.focus_node.setAttribute(name, value)
+    }
   }
 
   remoteSearch() {

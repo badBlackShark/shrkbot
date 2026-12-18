@@ -81,30 +81,14 @@ class Components::Feeds::EventTypeSetting < Components::Base
   end
 
   def body
-    div(class: "flex flex-col gap-4 px-5 pb-5") do
-      if @type_fields
-        render(type_fields) { message_fields }
-      else
-        render override_fields
-        message_fields
-      end
+    div(class: "px-5 pb-5") do
+      render Components::Feeds::EventTypeBody.new(
+        subscription: @subscription,
+        source: @source,
+        event_type: @event_type,
+        event: @event,
+        type_fields: @type_fields
+      )
     end
-  end
-
-  def type_fields
-    @type_fields.new(subscription: @subscription, event_type: @event_type, event: @event)
-  end
-
-  def override_fields
-    Components::Feeds::OverrideFields.new(subscription: @subscription, event_type: @event_type, event: @event)
-  end
-
-  def message_fields
-    render Components::Feeds::MessageFields.new(
-      subscription: @subscription,
-      source: @source,
-      event_type: @event_type,
-      event: @event
-    )
   end
 end

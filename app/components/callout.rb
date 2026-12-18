@@ -3,7 +3,6 @@
 class Components::Callout < Components::Base
   VARIANTS = {
     info: {box: "bg-accent-soft border-accent-soft-bd", color: "text-accent", icon: "info"},
-    neutral: {box: "bg-surface-sunken border-border-default", color: "text-text-muted", icon: "info"},
     warning: {box: "bg-warning-soft border-warning/30", color: "text-warning", icon: "warning"},
     danger: {box: "bg-danger-soft border-danger/30", color: "text-danger", icon: "warning"},
     success: {box: "bg-success-soft border-success/30", color: "text-success", icon: "check"}

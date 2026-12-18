@@ -37,3 +37,22 @@ test("a multiple select keeps every pick", async () => {
 
   assert.deepEqual(select.items, ["a", "b"])
 })
+
+test("the focus node carries the label, the error and its message", async () => {
+  const select = await connect('aria-label="Category" aria-invalid="true" aria-describedby="problem"')
+
+  assert.deepEqual(
+    ["aria-label", "aria-invalid", "aria-describedby"].map((name) => select.focus_node.getAttribute(name)),
+    ["Category", "true", "problem"]
+  )
+})
+
+test("a create field with a space delimiter adds the typed entry when space is pressed", async () => {
+  const select = await connect('multiple data-tom-select-create-value="true" data-tom-select-delimiter-value=" "')
+  select.setTextboxValue("some_streamer")
+  const space = new KeyboardEvent("keypress", { key: " ", bubbles: true })
+  Object.defineProperty(space, "keyCode", { value: 32 })
+  select.control_input.dispatchEvent(space)
+
+  assert.deepEqual(select.items, ["some_streamer"])
+})

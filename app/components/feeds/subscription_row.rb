@@ -18,7 +18,7 @@ class Components::Feeds::SubscriptionRow < Components::Base
       div(class: "min-w-0 flex-1") do
         title
         meta
-        event_badges
+        event_badges unless @source.event_types.one?
       end
       stop_following if linked?
       broken_callout if watch.broken?
