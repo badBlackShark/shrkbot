@@ -650,6 +650,7 @@ reviewed every page; `git show 3.14.0:docs/voice.md` has the rows from before.
 | `Preview a server` / `You're looking at a preview server - nothing you change here is saved.` | `Preview features` / `You're looking at a preview - nothing you change here is saved.` | Nothing about the preview is server-specific. "A server" offered the reader something they already have. |
 | `Tokens` + `Anything in braces is replaced when the message is built. A token shrkbot doesn't know is left exactly as you typed it. Click a token to copy it.` | `Placeholders (click to copy)` | Two words for one thing, and a paragraph that restated what the chips and the preview show. The one action that is not obvious moved into the heading. |
 | `Your account and all associated data have been deleted.` | `shrkbot deleted your account and all data tied to it.` | "Associated" is filler for "tied to", and the flash names the actor. |
+| `shrkbot is free and open source. Made with ♥ by badBlackShark in Germany 🇩🇪, hosted in Finland 🇫🇮.` | `Free and open source`, a link beside the legal links | The sign-off was a second footer line the reader skips. The privacy policy already says where shrkbot is hosted. |
 
 ### Discord
 
@@ -684,7 +685,6 @@ later.
 
 | Copy | Rule it breaks | Why it stays |
 | --- | --- | --- |
-| `♥` in the site footer | ASCII over glyphs. | One glyph, one place, load-bearing for the line it sits in. |
 | `Moderation`, the event group on the Logging page | Server Shield, never Moderation. | It means Discord's own mod actions (bans, kicks, timeouts), not the plugin group. |
 
 ## Standing rule

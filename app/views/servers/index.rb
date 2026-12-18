@@ -35,17 +35,21 @@ class Views::Servers::Index < Views::Base
   end
 
   def present_card(server)
-    render Components::Card.new(href: server_path(server.id), lift: true, class: "flex flex-col gap-3") do
+    render Components::Card.new(href: server_path(server.id), lift: true, class: "flex flex-col gap-4") do
       identity(server)
-      plugins_badge(@plugin_counts[server.id].to_i)
+      card_footer { plugins_badge(@plugin_counts[server.id].to_i) }
     end
   end
 
   def invite_card(server)
-    render Components::Card.new(dashed: true, class: "flex flex-col gap-3") do
+    render Components::Card.new(dashed: true, class: "flex flex-col gap-4") do
       identity(server, muted: true)
-      invite_button(invite_url(server))
+      card_footer { invite_button(invite_url(server)) }
     end
+  end
+
+  def card_footer(&)
+    div(class: "mt-auto flex h-9 items-center", &)
   end
 
   def identity(server, muted: false)
@@ -63,7 +67,7 @@ class Views::Servers::Index < Views::Base
   end
 
   def plugins_badge(count)
-    render Components::Badge.new(variant: count.positive? ? :brand : :neutral, class: "self-start") do
+    render Components::Badge.new(variant: count.positive? ? :brand : :neutral) do
       t(".plugins_enabled", count:)
     end
   end
@@ -77,8 +81,7 @@ class Views::Servers::Index < Views::Base
       variant: :secondary,
       href: url,
       icon: "plus",
-      label: t(".invite"),
-      class: "self-start"
+      label: t(".invite")
     )
   end
 

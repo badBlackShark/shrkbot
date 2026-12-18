@@ -54,6 +54,10 @@ RSpec.describe Components::PluginRow do
     it "links to the group page" do
       expect(html).to include(%(href="/servers/900000001/moderation"))
     end
+
+    it "keeps the toggle's slot so Configure lines up with the other rows" do
+      expect(html).to include(%(<span class="w-11 flex-none" aria-hidden="true"></span>))
+    end
   end
 
   context "for a group row with every member disabled" do
