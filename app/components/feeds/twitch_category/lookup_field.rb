@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 class Components::Feeds::TwitchCategory::LookupField < Components::Base
+  def self.submits_on_pick?
+    true
+  end
+
   def initialize(name:, value:, error_id:, server_configuration:)
     @name = name
     @value = value
@@ -16,7 +20,8 @@ class Components::Feeds::TwitchCategory::LookupField < Components::Base
       max_items: 1,
       selected: [::Feeds::Twitch::CategoryValue.parse(@value)].compact,
       aria_label: t(".label"),
-      error_id: @error_id
+      error_id: @error_id,
+      submit_on_pick: true
     )
   end
 end

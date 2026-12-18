@@ -20,10 +20,10 @@ RSpec.describe Integrations::Twitch::Categories do
     allow(client).to receive(:get_json) { |*_args, **_kwargs, &block| block.call(response) }
   end
 
-  it "asks Twitch for the first 20 categories matching the query" do
+  it "asks Twitch for as many matching categories as it returns, 100" do
     found
 
-    expect(client).to have_received(:get_json).with("/search/categories", params: {query: "mine", first: 20})
+    expect(client).to have_received(:get_json).with("/search/categories", params: {query: "mine", first: 100})
   end
 
   it "returns each match with its id, name and box art as Twitch sent them" do

@@ -3,7 +3,7 @@
 module Integrations
   module Twitch
     class Categories
-      RESULTS = 20
+      RESULTS = 100
 
       def initialize(client: Client.new)
         @client = client

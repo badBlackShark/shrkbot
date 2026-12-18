@@ -132,8 +132,10 @@ names (`new_server_twitch_category_subscription_path`) are what `SubscriptionPat
 from `source.key`. The lookup page takes its input field from
 `Components::Feeds::<Source>::LookupField` when one exists
 (`TwitchCategory::LookupField`: a single-select `TomSelect` over the same categories
-search as the filter), else `Components::Feeds::LookupTextField`. The picker submits a
-`CategoryValue` dump as `category`; `lookup_reference` reduces it to the id.
+search as the filter), else `Components::Feeds::LookupTextField`. A field whose
+`submits_on_pick?` is true sends the lookup when an item is picked, and the page renders no
+submit button for it. The category picker does this and submits a `CategoryValue` dump as
+`category`; `lookup_reference` reduces it to the id.
 
 The form (`TwitchCategory::SubscriptionFields`) is `DestinationCard` (the follow's one
 role), `TwitchCategory::LiveCard` and `TwitchCategory::FiltersCard`. A category follow has
@@ -312,7 +314,11 @@ are no preview routes for these pages.
   `Servers::Twitch::CategoriesController#index`; the controller's `searchUrl` mode loads
   matches as the user types (`lib/category_options.js`). The endpoint returns
   `Feeds::Twitch::CategorySearch` results as JSON (`503` with `[]` when Twitch fails).
-  The search caches per lowercased query for a day through `Feeds::CachedFetch`. Each
+  The search caches per lowercased query for a day through `Feeds::CachedFetch`. Twitch's
+  own order puts loose matches first, so the results are re-sorted: the exact name (case,
+  spaces and punctuation ignored), then the name without a leading "The"/"A"/"An", then
+  names starting with the query, then names with a word starting with it, then the rest,
+  each group in Twitch's order. Each
   option's value is `Feeds::Twitch::CategoryValue.dump` (`{"id","name"}` as JSON, id
   first), so saved and searched options match; the controller `parse`s the values and
   drops any it can't read. The search clears its text after each pick

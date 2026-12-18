@@ -31,12 +31,16 @@ class Views::Servers::Feeds::Subscriptions::Lookup < Views::Base
       render Components::FieldLabel.new { t(".#{@source.key}.label") }
       render lookup_field.new(name: @lookup_param, value: @input, server_configuration: @config, error_id: (ERROR_ID if problem?))
       problem_message
-      div(class: "flex justify-end") { render Components::Button.new(label: t(".#{@source.key}.submit"), type: "submit") }
+      submit_button unless lookup_field.submits_on_pick?
     end
   end
 
   def lookup_field
     "Components::Feeds::#{@source.key.to_s.camelize}::LookupField".safe_constantize || Components::Feeds::LookupTextField
+  end
+
+  def submit_button
+    div(class: "flex justify-end") { render Components::Button.new(label: t(".#{@source.key}.submit"), type: "submit") }
   end
 
   def problem?
