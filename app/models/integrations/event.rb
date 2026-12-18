@@ -23,6 +23,10 @@ module Integrations
     def enrich
     end
 
+    def latest_in_story?
+      Event.in_story(watch_id, story_key).order(occurred_at: :desc, created_at: :desc, id: :desc).pick(:id) == id
+    end
+
     def expired?
       false
     end

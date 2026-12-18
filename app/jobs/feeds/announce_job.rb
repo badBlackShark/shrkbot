@@ -23,10 +23,7 @@ module Feeds
     private
 
     def subscriptions(event)
-      Feeds.sources
-        .select { |source| source.announced_types.include?(event.type) }
-        .map { |source| source.subscriptions_for(event).demanding(source.post_type(event.type)) }
-        .reduce(:or)
+      Finders::Feeds::AnnouncedSubscriptions.call(event:)
         .where.not(id: Post.where(story_key: event.story_key).select(:subscription_id))
     end
   end
