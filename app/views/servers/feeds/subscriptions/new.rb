@@ -36,7 +36,7 @@ class Views::Servers::Feeds::Subscriptions::New < Views::Base
   def actions
     div(class: "flex justify-end gap-3") do
       render Components::Button.new(
-        variant: :ghost,
+        variant: :secondary,
         label: t(".cancel"),
         href: ::Feeds::SubscriptionPaths.plugin_for(@config, @source)
       )
