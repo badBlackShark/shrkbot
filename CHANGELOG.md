@@ -5,6 +5,36 @@ refactors, tooling, and CI changes are omitted; see the git history for those.
 
 This project follows [Semantic Versioning](https://semver.org).
 
+## [3.16.0] - 2026-12-18
+
+### Added
+- Servers can follow a whole Twitch category from the new "Categories" tab on the Twitch page. ([#465](https://github.com/badBlackShark/shrkbot/pull/465), [#466](https://github.com/badBlackShark/shrkbot/pull/466), [#468](https://github.com/badBlackShark/shrkbot/pull/468))
+- Category follows can be limited to streams with a minimum viewer count or in chosen languages, and can ignore channels. ([#466](https://github.com/badBlackShark/shrkbot/pull/466), [#468](https://github.com/badBlackShark/shrkbot/pull/468))
+- A category follow shows how many live streams match its filters right now. ([#469](https://github.com/badBlackShark/shrkbot/pull/469))
+- A stream that a channel follow already posts is not posted again by a category follow. ([#466](https://github.com/badBlackShark/shrkbot/pull/466))
+- When a stream switches between two followed categories that post in the same channel, its live card carries over. ([#467](https://github.com/badBlackShark/shrkbot/pull/467))
+- A notice appears on the website when a Steam or Twitch follow can no longer post in its channel. ([#456](https://github.com/badBlackShark/shrkbot/pull/456))
+- A collapsed post type shows its channel and role overrides. ([#446](https://github.com/badBlackShark/shrkbot/pull/446))
+- The Steam post preview shows placeholders for the game artwork and the first image. ([#447](https://github.com/badBlackShark/shrkbot/pull/447))
+
+### Changed
+- In Twitch category search, the closest name matches come first. ([#482](https://github.com/badBlackShark/shrkbot/pull/482))
+- Message template fields use the regular font instead of monospace. ([#432](https://github.com/badBlackShark/shrkbot/pull/432))
+- The reset button on push notification text only shows once the text differs from the default. ([#434](https://github.com/badBlackShark/shrkbot/pull/434))
+- Segmented controls and number steppers have names for screen readers, and arrow keys move between options. ([#445](https://github.com/badBlackShark/shrkbot/pull/445))
+- The Twilight Struggle tournament toggle says "Subscribed" or "Not subscribed". ([#448](https://github.com/badBlackShark/shrkbot/pull/448))
+- Plugin cards, server cards, and dashboard rows line up across each row, and the footer is shorter. ([#489](https://github.com/badBlackShark/shrkbot/pull/489))
+- Diagnostic reports store only the host of an outgoing request, never the full address. ([#442](https://github.com/badBlackShark/shrkbot/pull/442))
+
+### Fixed
+- A failed save no longer resets the form and loses unsaved changes. ([#437](https://github.com/badBlackShark/shrkbot/pull/437))
+- Looking for Game asks for a role on every card instead of silently dropping an empty one. ([#427](https://github.com/badBlackShark/shrkbot/pull/427))
+- Twitch go-live posts are no longer delayed when Twitch briefly fails to answer. ([#455](https://github.com/badBlackShark/shrkbot/pull/455))
+- Dropdown search results no longer drop the space between highlighted words. ([#482](https://github.com/badBlackShark/shrkbot/pull/482))
+- Dismissing a toast no longer makes the toasts above it jump. ([#440](https://github.com/badBlackShark/shrkbot/pull/440))
+- The Twilight Struggle tournament preview shows the inherited name display instead of "Name only". ([#448](https://github.com/badBlackShark/shrkbot/pull/448))
+- Enabling and disabling plugins from two tabs at once can no longer leave a plugin enabled without the plugin it needs. ([#429](https://github.com/badBlackShark/shrkbot/pull/429))
+
 ## [3.15.1] - 2026-11-18
 
 ### Fixed
