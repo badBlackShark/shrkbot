@@ -61,20 +61,24 @@ module Bot
         {type: MEDIA_GALLERY, items: urls.map { |url| {media: {url:}} }}
       end
 
-      def create_message(channel_id:, content:, allowed_mentions:, reply_to_id: nil, attachments: nil)
-        response = Discordrb::API::Channel.create_message(
-          Bot::Config.rest_token,
-          channel_id,
-          content,
-          false,
-          nil,
-          nil,
-          attachments,
-          allowed_mentions,
-          reply_to_id && {message_id: reply_to_id},
-          nil,
-          nil
-        )
+      def create_message(channel_id:, content:, allowed_mentions:, reply_to_id: nil, attachments: nil, flags: nil)
+        response = IdempotentCreate.call do |nonce|
+          attachments&.each(&:rewind)
+          Discordrb::API::Channel.create_message(
+            Bot::Config.rest_token,
+            channel_id,
+            content,
+            false,
+            nil,
+            nonce,
+            attachments,
+            allowed_mentions,
+            reply_to_id && {message_id: reply_to_id},
+            nil,
+            flags,
+            true
+          )
+        end
         JSON.parse(response)["id"]
       end
 

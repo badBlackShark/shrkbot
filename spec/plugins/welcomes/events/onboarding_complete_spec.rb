@@ -7,12 +7,12 @@ RSpec.describe Welcomes::OnboardingComplete do
 
   let(:server) { double("server", id: 123, member_count: 10) }
   let(:user) { double("user", mention: "<@7>", id: 7, username: "newmember", display_name: "New Member", pending: false) }
-  let(:bot) { double("bot", send_message: nil) }
-  let(:event) { double("event", server:, user:, bot:) }
+  let(:event) { double("event", server:, user:) }
   let(:pending_joins) { Welcomes::PendingJoins.new }
   let(:setting) { double("settings", channel_id: 555, join_message: "Welcome {user}! Members: {membercount}", ping_on_join: true) }
 
   before do
+    allow(Bot::Discord::Components).to receive(:create_message)
     allow(Welcomes::PendingJoins).to receive(:instance).and_return(pending_joins)
     allow(Welcomes::Settings).to receive(:active_for).with(123).and_return(setting)
   end
@@ -23,14 +23,14 @@ RSpec.describe Welcomes::OnboardingComplete do
     it "posts the welcome it held back" do
       handle
 
-      expect(bot).to have_received(:send_message).with(555, "Welcome <@7>! Members: 10", false, nil, nil, nil, nil, nil, 0)
+      expect(Bot::Discord::Components).to have_received(:create_message).with(channel_id: 555, content: "Welcome <@7>! Members: 10", allowed_mentions: nil, flags: 0)
     end
 
     it "posts it only once, however many updates follow" do
       handle
       described_class.new(event).handle
 
-      expect(bot).to have_received(:send_message).once
+      expect(Bot::Discord::Components).to have_received(:create_message).once
     end
   end
 
@@ -38,7 +38,7 @@ RSpec.describe Welcomes::OnboardingComplete do
     it "does nothing" do
       handle
 
-      expect(bot).not_to have_received(:send_message)
+      expect(Bot::Discord::Components).not_to have_received(:create_message)
     end
   end
 
@@ -50,7 +50,7 @@ RSpec.describe Welcomes::OnboardingComplete do
     it "keeps holding the welcome back" do
       handle
 
-      expect(bot).not_to have_received(:send_message)
+      expect(Bot::Discord::Components).not_to have_received(:create_message)
     end
 
     it "leaves the held-back join in place" do
@@ -66,7 +66,7 @@ RSpec.describe Welcomes::OnboardingComplete do
     it "does nothing" do
       handle
 
-      expect(bot).not_to have_received(:send_message)
+      expect(Bot::Discord::Components).not_to have_received(:create_message)
     end
   end
 end

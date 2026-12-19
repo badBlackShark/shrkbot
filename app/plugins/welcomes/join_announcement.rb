@@ -2,8 +2,7 @@
 
 module Welcomes
   class JoinAnnouncement
-    def initialize(bot:, server:, member:)
-      @bot = bot
+    def initialize(server:, member:)
       @server = server
       @member = member
     end
@@ -15,7 +14,12 @@ module Welcomes
     def deliver
       return unless enabled?
 
-      @bot.send_message(setting.channel_id, content, false, nil, nil, allowed_mentions, nil, nil, flags)
+      Bot::Discord::Components.create_message(
+        channel_id: setting.channel_id,
+        content:,
+        allowed_mentions:,
+        flags:
+      )
     end
 
     private

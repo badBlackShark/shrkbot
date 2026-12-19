@@ -66,6 +66,7 @@ detectors:
       - "Moderation::ImageScanning::Classifier#decide" # 6 kwargs, internal, transposition-proof
       - "PluginCatalog::Definition#initialize" # value-object init
       - "Bot::ActivityLog#post" # generic log-entry keyword API, mostly defaulted
+      - "Bot::Discord::Components#create_message" # Discord message-create keyword API, mostly defaulted
 
   # Read-or-set class macros (command_name(value = nil)) are the sanctioned
   # style; the repeated `if value` IS the macro.

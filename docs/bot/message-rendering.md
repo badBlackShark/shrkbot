@@ -28,6 +28,17 @@ plus the link). The conversion drops the subject from the channel, so a card tha
 keep it repeats the subject as its first text block (feed posts do). `create_with_subject` raises only when the create fails, never once the
 message exists, so a caller can release a claim on a raise without risking a second ping.
 
+Every raw-REST create goes through `Components.create_message`, which retries through
+`Bot::Discord::IdempotentCreate`. Discord's edge can answer a 5xx or time out after the
+message was already created, and discordrb then raises whatever its JSON parse of the
+HTML error page throws. The create sends one random `nonce` with `enforce_nonce: true` on
+every attempt, so Discord returns the existing message instead of posting a duplicate.
+A 5xx or a transport error anywhere in the error's cause chain is retried, up to three
+attempts with a short pause; a 4xx raises at once. Attachments are rewound before each
+attempt, because the multipart upload reads them to the end. The welcome join and leave
+messages use it too, so a gateway-side sender with a plain message calls
+`create_message` rather than `bot.send_message`.
+
 ## Mentioning a user
 
 A Discord client resolves `<@id>` against a lazily-filled local member store, and the
