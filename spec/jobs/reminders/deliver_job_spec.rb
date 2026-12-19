@@ -96,6 +96,19 @@ RSpec.describe Reminders::DeliverJob do
     end
   end
 
+  context "when the user deletes the reminder while it cannot be delivered" do
+    before do
+      allow(Discordrb::API::Channel).to receive(:create_message) do
+        Reminders::Reminder.find(reminder.id).destroy!
+        raise Discordrb::Errors::NoPermission, "Cannot send messages to this user"
+      end
+    end
+
+    it "discards without raising" do
+      expect { perform }.not_to raise_error
+    end
+  end
+
   context "when the reminder is already gone" do
     let(:reminder_id) { "rmd_missing" }
 
