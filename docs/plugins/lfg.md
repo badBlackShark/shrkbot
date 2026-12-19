@@ -16,7 +16,9 @@ user data. Writes go through `Ops::Lfg::Message::{Post,Update,Destroy}`. Cooldow
 memory (`Lfg::Cooldown`, mirrors `Moderation::SpamTracker`). Both lifecycle jobs (`Lfg::StartJob`,
 `Lfg::ExpiryJob`) are scheduled at creation with `set(wait_until:)`, never cancelled, and no-op on
 a 404. Both retry through a Discord outage (`ReportsExhaustion`). `StartJob` reports a failure after
-the ping instead of raising it, so a retry never pings the joiners twice. On close/expiry the
+the ping instead of raising it, so a retry never pings the joiners twice. It skips the ping more than
+10 minutes after the start (`PING_GRACE`), which it reads from the post's button `custom_id`s, so a
+retry after an outage never announces a game that started hours ago. On close/expiry the
 follow-up messages are deleted (their ids read from the row) and the row is destroyed.
 
 **allowed_mentions matrix (security-critical — the feature exists to stop unwanted pings):**
