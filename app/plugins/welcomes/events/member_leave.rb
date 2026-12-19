@@ -22,7 +22,7 @@ module Welcomes
     private
 
     def post(channel_id, message)
-      event.bot.send_message(channel_id, message, false, nil, nil, {parse: []})
+      Bot::Discord::Components.create_message(channel_id:, content: message, allowed_mentions: {parse: []})
     end
 
     def removed_by_staff?

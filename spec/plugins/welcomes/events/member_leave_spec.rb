@@ -7,8 +7,7 @@ RSpec.describe Welcomes::MemberLeave do
 
   let(:server) { double("server", id: 123, member_count: 9) }
   let(:user) { double("user", username: "ghost", display_name: "Ghost", id: 7) }
-  let(:bot) { double("bot") }
-  let(:event) { double("event", server:, user:, bot:) }
+  let(:event) { double("event", server:, user:) }
   let(:pending_joins) { Welcomes::PendingJoins.new }
 
   before do
@@ -20,7 +19,7 @@ RSpec.describe Welcomes::MemberLeave do
     let(:setting) { double("settings", channel_id: 555, leave_message: "{user} left. {membercount} remain.", suppress_removal_messages: false) }
 
     it "posts the rendered message with the @handle and suppresses all mentions" do
-      expect(bot).to receive(:send_message).with(555, "@ghost left. 9 remain.", false, nil, nil, {parse: []})
+      expect(Bot::Discord::Components).to receive(:create_message).with(channel_id: 555, content: "@ghost left. 9 remain.", allowed_mentions: {parse: []})
       handle
     end
   end
@@ -29,7 +28,7 @@ RSpec.describe Welcomes::MemberLeave do
     let(:setting) { double("settings", channel_id: 555, leave_message: "{displayname} ({username}) left.", suppress_removal_messages: false) }
 
     it "renders the display name and username" do
-      expect(bot).to receive(:send_message).with(555, "Ghost (ghost) left.", false, nil, nil, {parse: []})
+      expect(Bot::Discord::Components).to receive(:create_message).with(channel_id: 555, content: "Ghost (ghost) left.", allowed_mentions: {parse: []})
       handle
     end
   end
@@ -38,7 +37,7 @@ RSpec.describe Welcomes::MemberLeave do
     let(:setting) { double("settings", channel_id: 555, leave_message: "", suppress_removal_messages: false) }
 
     it "does nothing" do
-      expect(bot).not_to receive(:send_message)
+      expect(Bot::Discord::Components).not_to receive(:create_message)
       handle
     end
   end
@@ -56,14 +55,14 @@ RSpec.describe Welcomes::MemberLeave do
       before { pending_removals.remember(guild_id: 123, user_id: 7) }
 
       it "sends no leave message" do
-        expect(bot).not_to receive(:send_message)
+        expect(Bot::Discord::Components).not_to receive(:create_message)
         handle
       end
     end
 
     context "when the member left voluntarily" do
       it "still posts the leave message" do
-        expect(bot).to receive(:send_message).with(555, "@ghost left. 9 remain.", false, nil, nil, {parse: []})
+        expect(Bot::Discord::Components).to receive(:create_message).with(channel_id: 555, content: "@ghost left. 9 remain.", allowed_mentions: {parse: []})
         handle
       end
     end
@@ -74,7 +73,7 @@ RSpec.describe Welcomes::MemberLeave do
 
     it "posts immediately without going through the grace period" do
       expect(Welcomes::GracePeriod).not_to receive(:after)
-      expect(bot).to receive(:send_message).with(555, "@ghost left. 9 remain.", false, nil, nil, {parse: []})
+      expect(Bot::Discord::Components).to receive(:create_message).with(channel_id: 555, content: "@ghost left. 9 remain.", allowed_mentions: {parse: []})
       handle
     end
   end
@@ -83,7 +82,7 @@ RSpec.describe Welcomes::MemberLeave do
     let(:setting) { nil }
 
     it "does nothing" do
-      expect(bot).not_to receive(:send_message)
+      expect(Bot::Discord::Components).not_to receive(:create_message)
       handle
     end
   end

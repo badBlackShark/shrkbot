@@ -69,6 +69,51 @@ RSpec.describe Bot::Discord::Components do
       end
     end
 
+    it "enforces a nonce, so Discord drops a retried create that already landed" do
+      expect(Discordrb::API::Channel).to receive(:create_message) do |*args|
+        expect(args[5]).to be_present
+        expect(args[11]).to be(true)
+        {id: "7"}.to_json
+      end
+      create_message
+    end
+
+    context "with flags" do
+      subject(:create_message) { described_class.create_message(channel_id: 20, content: "hello", allowed_mentions:, flags: described_class::SUPPRESS_NOTIFICATIONS) }
+
+      it "sends them with the message" do
+        expect(Discordrb::API::Channel).to receive(:create_message) do |*args|
+          expect(args[10]).to eq(described_class::SUPPRESS_NOTIFICATIONS)
+          {id: "7"}.to_json
+        end
+        create_message
+      end
+    end
+
+    context "when Discord is unavailable on the first attempt of an upload" do
+      subject(:create_message) { described_class.create_message(channel_id: 20, content: "hello", allowed_mentions:, attachments:) }
+
+      let(:attachments) { [Bot::Discord::FileUpload.new("bytes", "img.webp")] }
+      let(:uploaded) { [] }
+
+      before do
+        allow(Bot::Discord::IdempotentCreate).to receive(:sleep)
+        calls = 0
+        allow(Discordrb::API::Channel).to receive(:create_message) do |*args|
+          uploaded << args[6].first.read
+          calls += 1
+          raise JSON::ParserError, "unexpected character: '<!DOCTYPE'" if calls == 1
+
+          {id: "7"}.to_json
+        end
+      end
+
+      it "uploads the whole file again on the retry" do
+        expect(create_message).to eq("7")
+        expect(uploaded).to eq(%w[bytes bytes])
+      end
+    end
+
     context "with a reply_to_id" do
       let(:reply_to_id) { 500 }
 

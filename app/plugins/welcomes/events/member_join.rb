@@ -5,7 +5,7 @@ module Welcomes
     on :member_join
 
     def handle
-      announcement = JoinAnnouncement.new(bot: event.bot, server: event.server, member: event.user)
+      announcement = JoinAnnouncement.new(server: event.server, member: event.user)
       return unless announcement.enabled?
 
       if event.user.pending

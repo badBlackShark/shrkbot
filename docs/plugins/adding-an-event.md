@@ -20,7 +20,7 @@ module Welcomes
         user: event.user.mention,
         member_count: event.server.member_count
       )
-      event.bot.send_message(setting.channel_id, content)
+      Bot::Discord::Components.create_message(channel_id: setting.channel_id, content:, allowed_mentions: {parse: []})
     end
   end
 end

@@ -9,7 +9,7 @@ module Welcomes
       return if member.nil? || member.pending
       return unless PendingJoins.instance.forget(guild_id: event.server.id, user_id: member.id)
 
-      JoinAnnouncement.new(bot: event.bot, server: event.server, member:).deliver
+      JoinAnnouncement.new(server: event.server, member:).deliver
     end
   end
 end
