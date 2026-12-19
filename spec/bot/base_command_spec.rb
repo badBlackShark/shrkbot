@@ -95,7 +95,7 @@ RSpec.describe Bot::BaseCommand do
   end
 
   describe "#dispatch template" do
-    let(:event) { double("event", user: double(id: 1), respond: nil, bot: double("bot")) }
+    let(:event) { double("event", user: double(id: 1), respond: nil, bot: double("bot"), server_id: 555) }
 
     def command_class(&body)
       Class.new(described_class) do
@@ -179,8 +179,8 @@ RSpec.describe Bot::BaseCommand do
 
       let(:klass) { command_class { raise "boom" } }
 
-      it "reports the error and responds without raising" do
-        expect(Bot::ErrorReporter).to receive(:report).with(hash_including(source: "command /probe"))
+      it "reports the error with the guild it hit and responds without raising" do
+        expect(Bot::ErrorReporter).to receive(:report).with(hash_including(source: "command /probe", guild_id: 555))
         expect(event).to receive(:respond).with(hash_including(ephemeral: true))
         expect { dispatch }.not_to raise_error
       end
@@ -213,7 +213,7 @@ RSpec.describe Bot::BaseCommand do
   end
 
   describe "autocomplete dispatch" do
-    let(:event) { double("event", respond: nil, bot: double("bot")) }
+    let(:event) { double("event", respond: nil, bot: double("bot"), server_id: 555) }
 
     context "when the command defines #autocomplete" do
       let(:klass) do
@@ -257,9 +257,9 @@ RSpec.describe Bot::BaseCommand do
         expect { klass.dispatch_autocomplete(event) }.not_to raise_error
       end
 
-      it "tracks the error under the command's name" do
+      it "tracks the error under the command's name and the guild it hit" do
         klass.dispatch_autocomplete(event)
-        expect(Bot::ErrorReporter).to have_received(:track).with(error: an_instance_of(RuntimeError), source: "autocomplete /probe")
+        expect(Bot::ErrorReporter).to have_received(:track).with(error: an_instance_of(RuntimeError), source: "autocomplete /probe", guild_id: 555)
       end
     end
   end

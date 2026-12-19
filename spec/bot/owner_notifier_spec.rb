@@ -32,6 +32,24 @@ RSpec.describe Bot::OwnerNotifier do
       end
     end
 
+    context "when the error hit a guild" do
+      subject(:report) { described_class.report(bot:, error:, source:, guild_id: 555) }
+
+      it "names the guild in the DM" do
+        expect(pm_channel).to receive(:send_message).with(a_string_including("command /ping in guild 555"))
+        report
+      end
+    end
+
+    context "when the same error hits different guilds inside the throttle window" do
+      before { described_class.report(bot:, error:, source:, guild_id: 1) }
+
+      it "DMs the owner once, since it is one bug" do
+        expect(pm_channel).not_to receive(:send_message)
+        described_class.report(bot:, error:, source:, guild_id: 2)
+      end
+    end
+
     context "when the same error repeats inside the throttle window" do
       before { described_class.report(bot:, error:, source:) }
 

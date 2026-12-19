@@ -30,9 +30,38 @@ RSpec.describe Bot::BaseEvent do
 
     let(:klass) { event_class { raise "boom" } }
 
+    before { allow(Bot::ErrorReporter).to receive(:report) }
+
     it "reports the error and returns nil" do
-      expect(Bot::ErrorReporter).to receive(:report).with(hash_including(error: an_instance_of(RuntimeError)))
       expect(call).to be_nil
+      expect(Bot::ErrorReporter).to have_received(:report).with(hash_including(error: an_instance_of(RuntimeError), guild_id: nil))
+    end
+
+    context "on an interaction, which carries the guild as an ID" do
+      let(:event) { double("event", bot: double("bot"), server_id: 555) }
+
+      it "reports the guild it hit" do
+        call
+        expect(Bot::ErrorReporter).to have_received(:report).with(hash_including(guild_id: 555))
+      end
+    end
+
+    context "on a gateway event that carries the server" do
+      let(:event) { double("event", bot: double("bot"), server: double("server", resolve_id: 777)) }
+
+      it "reports the guild it hit" do
+        call
+        expect(Bot::ErrorReporter).to have_received(:report).with(hash_including(guild_id: 777))
+      end
+    end
+
+    context "on a message sent in a DM, whose server is nil" do
+      let(:event) { double("event", bot: double("bot"), server: nil) }
+
+      it "reports without a guild" do
+        call
+        expect(Bot::ErrorReporter).to have_received(:report).with(hash_including(guild_id: nil))
+      end
     end
   end
 

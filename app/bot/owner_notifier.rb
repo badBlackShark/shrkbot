@@ -6,13 +6,13 @@ module Bot
 
     module_function
 
-    def report(bot:, error:, source:)
+    def report(bot:, error:, source:, guild_id: nil)
       return unless BotSetting.owner_error_dms?
 
       suppressed = ErrorThrottle.instance.admit([error.class.name, source])
       return if suppressed.nil?
 
-      deliver(bot, format_message(error, source, suppressed))
+      deliver(bot, format_message(error, location(source, guild_id), suppressed))
     end
 
     def notify(bot:, message:)
@@ -38,6 +38,10 @@ module Bot
         ```
       MSG
       Discord::Truncate.call(msg, MAX_LENGTH)
+    end
+
+    def location(source, guild_id)
+      guild_id ? "#{source} in guild #{guild_id}" : source
     end
 
     def suppressed_note(count)

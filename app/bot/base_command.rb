@@ -103,7 +103,7 @@ module Bot
       end
     rescue => e
       respond_error
-      ErrorReporter.report(bot: event.bot, error: e, source: "command /#{self.class.command_name}")
+      ErrorReporter.report(bot: event.bot, error: e, source: "command /#{self.class.command_name}", guild_id: event.server_id)
     end
 
     def execute
@@ -113,7 +113,7 @@ module Bot
     def run_autocomplete
       with_connection { autocomplete }
     rescue => e
-      ErrorReporter.track(error: e, source: "autocomplete /#{self.class.command_name}")
+      ErrorReporter.track(error: e, source: "autocomplete /#{self.class.command_name}", guild_id: event.server_id)
       begin
         event.respond(choices: [])
       rescue

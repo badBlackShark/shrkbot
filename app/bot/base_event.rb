@@ -39,12 +39,20 @@ module Bot
     def call
       with_connection { handle }
     rescue => e
-      ErrorReporter.report(bot: event.bot, error: e, source: "event #{self.class.name}")
+      ErrorReporter.report(bot: event.bot, error: e, source: "event #{self.class.name}", guild_id:)
       nil
     end
 
     def handle
       raise AbstractMethodError, "#{self.class} must implement #handle"
+    end
+
+    private
+
+    def guild_id
+      return event.server_id if event.respond_to?(:server_id)
+
+      event.server&.resolve_id if event.respond_to?(:server)
     end
   end
 end

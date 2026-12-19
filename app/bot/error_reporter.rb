@@ -4,19 +4,19 @@ module Bot
   module ErrorReporter
     module_function
 
-    def report(bot:, error:, source:)
-      track(error:, source:)
-      OwnerNotifier.report(bot:, error:, source:)
+    def report(bot:, error:, source:, guild_id: nil)
+      track(error:, source:, guild_id:)
+      OwnerNotifier.report(bot:, error:, source:, guild_id:)
     end
 
-    def track(error:, source:)
-      Rails.logger.error("[#{source}] #{error.class}: #{error.message}")
+    def track(error:, source:, guild_id: nil)
+      Rails.logger.error("[#{OwnerNotifier.location(source, guild_id)}] #{error.class}: #{error.message}")
       Rails.error.report(
         error,
         handled: true,
         severity: :error,
         source: "bot",
-        context: {tags: {origin: source}}
+        context: {tags: {origin: source, guild_id:}.compact}
       )
     end
   end

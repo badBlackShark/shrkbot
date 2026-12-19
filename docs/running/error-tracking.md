@@ -20,7 +20,10 @@ to `Rails.error` and DMs the owner; `track` does the first two only, for
 autocomplete, which runs on every keystroke. Sentry subscribes to `Rails.error`
 (`config.rails.register_error_subscriber`), so anything else reported there
 arrives too, Solid Queue's own thread errors included. In Sentry a bot error
-carries the tags `source:bot` and `origin`, for example `origin:command /remind`.
+carries the tags `source:bot` and `origin`, for example `origin:command /remind`,
+plus `guild_id` when the command or event happened in a server. The owner DM
+names the same guild; its throttle stays per error and origin, so one bug firing
+in many servers still sends one DM.
 
 The release is the deployed git SHA: the SDK reads `KAMAL_VERSION`, which Kamal
 sets in every container.

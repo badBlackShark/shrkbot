@@ -27,7 +27,21 @@ RSpec.describe Bot::ErrorReporter do
 
     it "still DMs the owner" do
       report
-      expect(Bot::OwnerNotifier).to have_received(:report).with(bot:, error:, source: "command /probe")
+      expect(Bot::OwnerNotifier).to have_received(:report).with(bot:, error:, source: "command /probe", guild_id: nil)
+    end
+
+    context "with the guild the error hit" do
+      subject(:report) { described_class.report(bot:, error:, source: "command /probe", guild_id: 555) }
+
+      it "tags the report with the guild, so the issue names the server" do
+        report
+        expect(Rails.error).to have_received(:report).with(error, hash_including(context: {tags: {origin: "command /probe", guild_id: 555}}))
+      end
+
+      it "names the guild in the owner DM" do
+        report
+        expect(Bot::OwnerNotifier).to have_received(:report).with(bot:, error:, source: "command /probe", guild_id: 555)
+      end
     end
   end
 
