@@ -7,13 +7,14 @@ RSpec.describe Lfg::StartJob do
   subject(:perform) { described_class.perform_now(20, 500) }
 
   let(:joiner_ids) { [1, 2] }
+  let(:start_ts) { 1.minute.ago.to_i }
   let!(:lfg_message) { create(:lfg_message, message_id: 500) }
 
-  def message_json(joiner_ids:)
+  def message_json(joiner_ids:, start_ts:)
     rendered = Lfg::PostMessage.render(
       role_id: 55,
       creator_id: 99,
-      start_ts: 1.hour.ago.to_i,
+      start_ts:,
       message: nil,
       joiner_ids:,
       started: true
@@ -23,7 +24,7 @@ RSpec.describe Lfg::StartJob do
 
   before do
     allow(Bot::Config).to receive(:token).and_return("tok")
-    allow(Discordrb::API::Channel).to receive(:message).and_return(message_json(joiner_ids:))
+    allow(Discordrb::API::Channel).to receive(:message).and_return(message_json(joiner_ids:, start_ts:))
     allow(Bot::Discord::Components).to receive(:create_with_subject).and_return(700)
   end
 
@@ -59,6 +60,15 @@ RSpec.describe Lfg::StartJob do
     it "does not update the message row" do
       expect(Ops::Lfg::Message::Update).not_to receive(:call)
       perform
+    end
+  end
+
+  context "when the job runs well after the start, after an outage" do
+    let(:start_ts) { (Lfg::StartJob::PING_GRACE + 1.minute).ago.to_i }
+
+    it "does not ping, because the game is no longer starting now" do
+      perform
+      expect(Bot::Discord::Components).not_to have_received(:create_with_subject)
     end
   end
 

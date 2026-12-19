@@ -96,6 +96,31 @@ RSpec.describe Reminders::DeliverJob do
     end
   end
 
+  context "when the user's account is gone" do
+    before do
+      reminder.update!(deliver_via_dm: true)
+      allow(Discordrb::API::User).to receive(:create_pm).and_raise(Discordrb::Errors::UnknownUser.new("Unknown User"))
+    end
+
+    it "deletes the reminder without retrying" do
+      expect { perform }.not_to have_enqueued_job(described_class)
+      expect(Reminders::Reminder.exists?(reminder.id)).to be(false)
+    end
+  end
+
+  context "when deleting the delivered reminder fails" do
+    before do
+      allow(Ops::Reminders::Delete).to receive(:call).and_raise(ActiveRecord::ConnectionNotEstablished)
+      allow(Rails.error).to receive(:report)
+    end
+
+    it "reports the failure instead of retrying, so the reminder is posted once" do
+      expect { perform }.not_to have_enqueued_job(described_class)
+      expect(Discordrb::API::Channel).to have_received(:create_message).once
+      expect(Rails.error).to have_received(:report).with(an_instance_of(ActiveRecord::ConnectionNotEstablished))
+    end
+  end
+
   context "when the user deletes the reminder while it cannot be delivered" do
     before do
       allow(Discordrb::API::Channel).to receive(:create_message) do

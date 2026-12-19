@@ -7,7 +7,7 @@ module Reminders
 
     queue_as :default
 
-    discard_on "Discordrb::Errors::UnknownChannel", "Discordrb::Errors::NoPermission" do |job, _error|
+    discard_on "Discordrb::Errors::UnknownChannel", "Discordrb::Errors::NoPermission", "Discordrb::Errors::UnknownUser" do |job, _error|
       reminder = Reminders::Reminder.find_by(id: job.arguments.first)
       Ops::Reminders::Delete.call(reminder:) if reminder
     end
@@ -17,7 +17,7 @@ module Reminders
       return unless reminder
 
       deliver(reminder)
-      Ops::Reminders::Delete.call(reminder:)
+      forget(reminder)
     end
 
     private
@@ -31,6 +31,12 @@ module Reminders
         allowed_mentions: {parse: [], users: [reminder.user_id]},
         nonce: discord_nonce
       )
+    end
+
+    def forget(reminder)
+      Ops::Reminders::Delete.call(reminder:)
+    rescue => e
+      Rails.error.report(e)
     end
 
     def subject(reminder)

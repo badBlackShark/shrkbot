@@ -4,6 +4,8 @@ module Lfg
   class StartJob < ApplicationJob
     include PostsToDiscord
 
+    PING_GRACE = 10.minutes
+
     queue_as :default
 
     discard_on "Discordrb::Errors::UnknownMessage"
@@ -12,6 +14,7 @@ module Lfg
       json = fetch(channel_id, message_id)
       state = json && Lfg::PostMessage.parse(json)
       return if state.nil? || state[:joiner_ids].empty?
+      return log_late(message_id) if Time.current > Time.zone.at(state[:start_ts]) + PING_GRACE
 
       ping_id = re_ping(channel_id, message_id, state[:joiner_ids])
       record_ping(message_id, ping_id)
@@ -33,6 +36,10 @@ module Lfg
         rendered: Bot::Discord::Components.container([Bot::Discord::Components.text(announcement)]),
         nonce: discord_nonce
       )
+    end
+
+    def log_late(message_id)
+      Rails.logger.info { "#{self.class} skipped the start ping for #{message_id}: the game started more than #{PING_GRACE.inspect} ago." }
     end
 
     def record_ping(message_id, ping_id)

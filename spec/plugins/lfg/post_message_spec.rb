@@ -118,10 +118,11 @@ RSpec.describe Lfg::PostMessage do
       let(:message) { "let's go" }
       let(:joiner_ids) { [333, 444] }
 
-      it "recovers exactly joiner_ids and message" do
+      it "recovers exactly joiner_ids, message and the start time" do
         expect(parsed).to eq(
           joiner_ids: [333, 444],
-          message: "let's go"
+          message: "let's go",
+          start_ts: 1_700_000_000
         )
       end
     end
