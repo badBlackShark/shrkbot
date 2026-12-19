@@ -2,6 +2,8 @@
 
 module Lfg
   class ExpiryJob < ApplicationJob
+    include ReportsExhaustion
+
     queue_as :default
 
     def perform(channel_id, message_id)

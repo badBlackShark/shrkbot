@@ -2,6 +2,8 @@
 
 module TwilightStruggle
   class PostJob < ApplicationJob
+    include PostsToDiscord
+
     queue_as :default
     limits_concurrency(
       to: 1,
@@ -9,10 +11,7 @@ module TwilightStruggle
     )
     self.log_arguments = false
 
-    retry_on StandardError, wait: :polynomially_longer, attempts: 5
     discard_on ActiveJob::DeserializationError
-    discard_on "Discordrb::Errors::UnknownChannel"
-    discard_on "Discordrb::Errors::NoPermission"
 
     def perform(game, server_configuration, payload, revision = 0)
       return log_stale(game) if game.revision > revision

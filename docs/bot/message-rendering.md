@@ -39,6 +39,17 @@ attempt, because the multipart upload reads them to the end. The welcome join an
 messages use it too, so a gateway-side sender with a plain message calls
 `create_message` rather than `bot.send_message`.
 
+A job that posts to Discord includes `PostsToDiscord`: `ReportsExhaustion`'s retry, plus
+`discard_on` for `UnknownChannel` and `NoPermission`, which a retry cannot fix. discordrb
+raises `NoPermission` for every 403, closed DMs included. A job that needs more on those
+errors (deleting a reminder, a feed failure notice) declares its own `discard_on` with a
+block after the include, because ActiveJob checks the last handler first. A job that
+sends one message passes `nonce: discord_nonce`, a nonce derived from the job id. The
+retried job then sends the same nonce, and Discord drops the duplicate for the first few
+minutes of retries. A nonce must not repeat across messages, so a job that sends several
+needs one per message. `Feeds::PostJob` and `TwilightStruggle::PostJob` create inside an
+operation and still send a random nonce on each run.
+
 ## Mentioning a user
 
 A Discord client resolves `<@id>` against a lazily-filled local member store, and the

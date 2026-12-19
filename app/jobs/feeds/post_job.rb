@@ -2,7 +2,7 @@
 
 module Feeds
   class PostJob < ApplicationJob
-    include ReportsExhaustion
+    include PostsToDiscord
 
     queue_as :default
     limits_concurrency(

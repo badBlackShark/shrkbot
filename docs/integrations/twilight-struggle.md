@@ -180,7 +180,8 @@ What that costs, and how it is bounded: player names now sit in
 finished job for a day and a failed one for thirty, so `config/recurring.yml`
 sweeps `TwilightStruggle::PostJob` specifically — finished rows hourly,
 failed executions after 48 hours (a deliberate debugging window). Both numbers
-are stated in the privacy policy; changing either means changing that copy too.
+are stated in the privacy policy, as is the retry window (about three hours, from
+`ReportsExhaustion::ATTEMPTS`); changing any of them means changing that copy too.
 
 `Bot::Discord::Components` is the single Discord seam. Because the job runs in
 `bin/jobs`, which loads discordrb, there is no need for a separate HTTP client

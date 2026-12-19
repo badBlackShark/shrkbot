@@ -47,6 +47,55 @@ RSpec.describe Reminders::DeliverJob do
     end
   end
 
+  context "when Discord is down" do
+    before do
+      allow(Discordrb::API::Channel).to receive(:create_message).and_raise(RestClient::ServiceUnavailable.new(nil, 503))
+      allow(Bot::Discord::IdempotentCreate).to receive(:sleep)
+    end
+
+    it "retries later and keeps the reminder" do
+      expect { perform }.to have_enqueued_job(described_class).with(reminder.id)
+      expect(Reminders::Reminder.exists?(reminder.id)).to be(true)
+    end
+  end
+
+  context "when Discord created the message but answered with errors until the job retried" do
+    subject(:perform) do
+      ActiveJob::Base.execute(described_class.new(reminder_id).serialize)
+      ActiveJob::Base.execute(ActiveJob::Base.queue_adapter.enqueued_jobs.last)
+    end
+
+    let(:nonces) { [] }
+
+    before do
+      allow(Bot::Discord::IdempotentCreate).to receive(:sleep)
+      allow(Discordrb::API::Channel).to receive(:create_message) do |*args|
+        nonces << args[5]
+        raise RestClient::GatewayTimeout.new(nil, 504) if nonces.size <= Bot::Discord::IdempotentCreate::ATTEMPTS
+
+        {id: 55}.to_json
+      end
+    end
+
+    it "sends the retry under the first run's nonce, so Discord returns the message instead of posting it twice" do
+      perform
+      expect(nonces.size).to eq(Bot::Discord::IdempotentCreate::ATTEMPTS + 1)
+      expect(nonces.uniq.size).to eq(1)
+      expect(Reminders::Reminder.exists?(reminder.id)).to be(false)
+    end
+  end
+
+  context "when the reminder can no longer be delivered" do
+    before do
+      allow(Discordrb::API::Channel).to receive(:create_message).and_raise(Discordrb::Errors::NoPermission.new("Cannot send messages to this user"))
+    end
+
+    it "deletes the reminder without retrying" do
+      expect { perform }.not_to have_enqueued_job(described_class)
+      expect(Reminders::Reminder.exists?(reminder.id)).to be(false)
+    end
+  end
+
   context "when the reminder is already gone" do
     let(:reminder_id) { "rmd_missing" }
 

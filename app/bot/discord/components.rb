@@ -61,8 +61,8 @@ module Bot
         {type: MEDIA_GALLERY, items: urls.map { |url| {media: {url:}} }}
       end
 
-      def create_message(channel_id:, content:, allowed_mentions:, reply_to_id: nil, attachments: nil, flags: nil)
-        response = IdempotentCreate.call do |nonce|
+      def create_message(channel_id:, content:, allowed_mentions:, reply_to_id: nil, attachments: nil, flags: nil, nonce: IdempotentCreate.nonce)
+        response = IdempotentCreate.call do
           attachments&.each(&:rewind)
           Discordrb::API::Channel.create_message(
             Bot::Config.rest_token,
@@ -82,8 +82,8 @@ module Bot
         JSON.parse(response)["id"]
       end
 
-      def create_with_subject(channel_id:, subject:, rendered:, allowed_mentions:, reply_to_id: nil, fallback: nil, attachments: nil)
-        message_id = create_message(channel_id:, content: subject, allowed_mentions:, reply_to_id:, attachments:)
+      def create_with_subject(channel_id:, subject:, rendered:, allowed_mentions:, reply_to_id: nil, fallback: nil, attachments: nil, nonce: IdempotentCreate.nonce)
+        message_id = create_message(channel_id:, content: subject, allowed_mentions:, reply_to_id:, attachments:, nonce:)
         apply_fallback(channel_id, message_id, fallback) unless convert_to_v2(channel_id, message_id, rendered)
         message_id
       end

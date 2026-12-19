@@ -8,11 +8,14 @@ module Bot
 
       module_function
 
+      def nonce(key = SecureRandom.uuid)
+        Digest::SHA256.hexdigest(key).first(24)
+      end
+
       def call
-        nonce = SecureRandom.hex(12)
         attempt = 1
         begin
-          yield nonce
+          yield
         rescue => e
           raise unless attempt < ATTEMPTS && discord_unavailable?(e)
 

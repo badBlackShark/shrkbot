@@ -3,15 +3,21 @@
 module Reminders
   class DeliverJob < ApplicationJob
     include ActionView::Helpers::DateHelper
+    include PostsToDiscord
 
     queue_as :default
+
+    discard_on "Discordrb::Errors::UnknownChannel", "Discordrb::Errors::NoPermission" do |job, _error|
+      reminder = Reminders::Reminder.find_by(id: job.arguments.first)
+      Ops::Reminders::Delete.call(reminder:) if reminder
+    end
 
     def perform(reminder_id)
       reminder = Reminders::Reminder.find_by(id: reminder_id)
       return unless reminder
 
       deliver(reminder)
-      reminder.destroy!
+      Ops::Reminders::Delete.call(reminder:)
     end
 
     private
@@ -22,7 +28,8 @@ module Reminders
         channel_id:,
         subject: subject(reminder),
         rendered: message(reminder),
-        allowed_mentions: {parse: [], users: [reminder.user_id]}
+        allowed_mentions: {parse: [], users: [reminder.user_id]},
+        nonce: discord_nonce
       )
     end
 

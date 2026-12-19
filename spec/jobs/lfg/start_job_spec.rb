@@ -72,6 +72,43 @@ RSpec.describe Lfg::StartJob do
     end
   end
 
+  context "when recording the ping fails after it was sent" do
+    before do
+      allow(Ops::Lfg::Message::Update).to receive(:call).and_raise(ActiveRecord::ConnectionNotEstablished)
+      allow(Rails.error).to receive(:report)
+    end
+
+    it "reports the failure instead of retrying, so the joiners are pinged once" do
+      expect { perform }.not_to have_enqueued_job(described_class)
+      expect(Bot::Discord::Components).to have_received(:create_with_subject).once
+      expect(Rails.error).to have_received(:report).with(an_instance_of(ActiveRecord::ConnectionNotEstablished))
+    end
+  end
+
+  context "when Discord fails the ping and the job retries" do
+    subject(:perform) do
+      ActiveJob::Base.execute(described_class.new(20, 500).serialize)
+      ActiveJob::Base.execute(ActiveJob::Base.queue_adapter.enqueued_jobs.last)
+    end
+
+    let(:nonces) { [] }
+
+    before do
+      allow(Bot::Discord::Components).to receive(:create_with_subject) do |**kwargs|
+        nonces << kwargs[:nonce]
+        raise RestClient::GatewayTimeout.new(nil, 504) if nonces.one?
+
+        700
+      end
+    end
+
+    it "pings under the first run's nonce, so Discord drops the second ping if the first landed" do
+      perform
+      expect(nonces.size).to eq(2)
+      expect(nonces.uniq.size).to eq(1)
+    end
+  end
+
   context "when the message is gone (404)" do
     before do
       allow(Discordrb::API::Channel).to receive(:message).and_raise(Discordrb::Errors::UnknownMessage.new("Unknown Message"))
