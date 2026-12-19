@@ -165,6 +165,11 @@ Add slash commands ([adding-a-command.md](adding-a-command.md)) and event handle
 is purely event-driven + web-configured; its enable flag gates the event handler at
 runtime (a DB read), since handlers aren't hidden the way guild commands are.
 
+Background and scheduled work goes in a job under `app/jobs/<plugin>/`. Pick its failure
+policy from [Jobs](../architecture/jobs.md) before writing `perform`: a job that posts to
+Discord retries for hours, so it must never post twice and must still make sense when it
+runs late.
+
 ## 6. Spec everything
 
 Every non-trivial unit ships with a spec (RSpec + FactoryBot). Test our logic, not

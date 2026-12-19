@@ -14,7 +14,7 @@ One Docker image, multiple services off it:
 
 - **web** (Puma) — the config website / admin UI and Discord OAuth2 login. ActiveRecord CRUD.
 - **bot** (`bin/bot`) — the discordrb gateway connection. Long-lived, blocking. Must be its own process: discordrb is gateway-based, and booting it from a Puma worker would open one gateway connection per cluster worker (duplicate events). At most one bot process is connected at a time — see [Bot leadership](../bot/sharding-and-leadership.md#bot-leadership-single-active-process).
-- **jobs** (`bin/jobs`) — Solid Queue worker for background and scheduled work (reminder delivery).
+- **jobs** (`bin/jobs`) — Solid Queue worker for background and scheduled work (reminder delivery). How a job fails and retries: [jobs.md](jobs.md).
 - **postgres** — source of truth.
 - **redis** — config-change pub/sub (web → bot); see [Config propagation](config-propagation.md#config-propagation).
 

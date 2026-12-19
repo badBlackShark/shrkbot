@@ -265,10 +265,9 @@ the site's data, not the guild's. Organiser rows are per-user and are deleted by
 
 ## Gotchas
 
-- `discard_on Discordrb::Errors::X` in a job class body resolves the constant at
-  **load** time, and the web process enqueues jobs with discordrb unloaded — that
-  breaks Puma boot. Use the string form. rspec misses it (another spec file has
-  already required discordrb); `rake active_record_doctor` caught it.
+- `discard_on` names discordrb errors as strings; see
+  [../architecture/jobs.md](../architecture/jobs.md#discards). `rake active_record_doctor`
+  caught the bare-constant form here, because it boots without discordrb.
 - `have_enqueued_job` deserializes each matched job's GlobalID arguments, so
   asserting *two* enqueued jobs trips Prosopite — with an empty app call stack,
   which is the tell that the N+1 is harness-side. Production `perform_later`
