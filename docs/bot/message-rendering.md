@@ -39,6 +39,10 @@ attempt, because the multipart upload reads them to the end. The welcome join an
 messages use it too, so a gateway-side sender with a plain message calls
 `create_message` rather than `bot.send_message`.
 
+The nonce is random per call unless the caller passes `nonce:`. A job passes one derived
+from its job id, so a job retry dedupes too; [../architecture/jobs.md](../architecture/jobs.md)
+has the rules for jobs that post.
+
 ## Mentioning a user
 
 A Discord client resolves `<@id>` against a lazily-filled local member store, and the

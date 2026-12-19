@@ -193,16 +193,17 @@ en:
       retention_phash: 'Confirmed scam-image fingerprints: pruned 180 days after they
         were last matched, and removed once every server that confirmed them has removed
         the bot. Global scam fingerprints set by the bot owner are retained indefinitely.'
-      retention_reminders: 'Reminders: deleted once delivered, or earlier if you delete
-        them.'
+      retention_reminders: 'Reminders: deleted once delivered, when delivery is no
+        longer possible, or earlier if you delete them.'
       retention_twilight_struggle: 'Twilight Struggle integration: the result details
         held in a queued posting job are cleared within an hour of the message going
-        out; if posting keeps failing, the job is discarded within 48 hours. A server
-        can delay posting by up to a week, and the posting job holds the result details
-        until then. The copy in our technical logs is deleted after at most 7 days.
-        Organiser Discord IDs are kept for as long as twilight-struggle.com keeps
-        sending them - each tournament update replaces the set we hold for that tournament
-        - and are deleted with the tournament.'
+        out; if posting keeps failing, shrkbot stops retrying after about three hours
+        and discards the job 48 hours later. A server can delay posting by up to a
+        week, and the posting job holds the result details until then. The copy in
+        our technical logs is deleted after at most 7 days. Organiser Discord IDs
+        are kept for as long as twilight-struggle.com keeps sending them - each tournament
+        update replaces the set we hold for that tournament - and are deleted with
+        the tournament.'
       retention_twitch: 'Twitch: received events are deleted 14 days after they arrive.
         Text a server writes is deleted with the rest of its configuration. A followed
         channel''s name, the link to it, and the link to its picture are kept while
@@ -234,7 +235,7 @@ en:
         company), which stores the diagnostic reports described above in Frankfurt,
         Germany. We may disclose data where required by law.'
       title: Privacy policy
-      updated: 'Last updated: December 9th, 2026'
+      updated: 'Last updated: December 19th, 2026'
     terms_of_service:
       admin_h: Your responsibilities as a server admin
       admin_p: If you add shrkbot to a server or configure it, you're responsible

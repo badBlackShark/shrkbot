@@ -615,6 +615,8 @@ reviewed every page; `git show 3.14.0:docs/voice.md` has the rows from before.
 | `Announces when the Twitch channels you follow go live, and posts their highlights, uploads, and clips.` | `Announces live streams from the Twitch channels and categories you follow, and posts the highlights, uploads, and clips of those channels.` | Categories shipped. A category does not go live, so the verb moved to the streams. |
 | `shrkbot keeps trying every hour` for a broken category | `shrkbot keeps trying every minute` | Categories are checked every minute. |
 | `With these settings, 4 streams would post right now.` | `Live streams of %{category} that match the current filters: 4 of 23` | Streams don't post; shrkbot does. "Would post" was also false for streams already live when the follow is saved, which are skipped. The total shows what the filters cut. |
+| `Reminders: deleted once delivered, or earlier if you delete them.` | `Reminders: deleted once delivered, when delivery is no longer possible, or earlier if you delete them.` | A reminder for a deleted channel, a missing permission, or closed DMs was never delivered and never deleted. shrkbot now deletes it. |
+| `... if posting keeps failing, the job is discarded within 48 hours.` (Twilight Struggle) | `... if posting keeps failing, shrkbot stops retrying after about three hours and discards the job 48 hours later.` | Posting now retries for hours instead of minutes, so "within 48 hours" no longer held. |
 
 ### Failures and prerequisites
 

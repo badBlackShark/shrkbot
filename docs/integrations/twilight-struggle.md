@@ -180,7 +180,8 @@ What that costs, and how it is bounded: player names now sit in
 finished job for a day and a failed one for thirty, so `config/recurring.yml`
 sweeps `TwilightStruggle::PostJob` specifically — finished rows hourly,
 failed executions after 48 hours (a deliberate debugging window). Both numbers
-are stated in the privacy policy; changing either means changing that copy too.
+are stated in the privacy policy, as is the retry window (about three hours, from
+`ReportsExhaustion::ATTEMPTS`); changing any of them means changing that copy too.
 
 `Bot::Discord::Components` is the single Discord seam. Because the job runs in
 `bin/jobs`, which loads discordrb, there is no need for a separate HTTP client
@@ -264,10 +265,9 @@ the site's data, not the guild's. Organiser rows are per-user and are deleted by
 
 ## Gotchas
 
-- `discard_on Discordrb::Errors::X` in a job class body resolves the constant at
-  **load** time, and the web process enqueues jobs with discordrb unloaded — that
-  breaks Puma boot. Use the string form. rspec misses it (another spec file has
-  already required discordrb); `rake active_record_doctor` caught it.
+- `discard_on` names discordrb errors as strings; see
+  [../architecture/jobs.md](../architecture/jobs.md#discards). `rake active_record_doctor`
+  caught the bare-constant form here, because it boots without discordrb.
 - `have_enqueued_job` deserializes each matched job's GlobalID arguments, so
   asserting *two* enqueued jobs trips Prosopite — with an empty app call stack,
   which is the tell that the N+1 is harness-side. Production `perform_later`

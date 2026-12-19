@@ -14,12 +14,14 @@ module Lfg
     end
 
     def parse(message_json)
-      contents = text_contents(message_json["components"])
+      components = message_json["components"]
+      contents = values(components, "content")
       return nil if contents.size < 2
 
       {
         joiner_ids: contents.last.scan(JOINER).flatten.map(&:to_i),
-        message: ((contents.size >= 3) ? contents[1] : nil)
+        message: ((contents.size >= 3) ? contents[1] : nil),
+        start_ts: CustomId.parse(values(components, "custom_id").first)[:start_ts]
       }
     end
 
@@ -48,14 +50,14 @@ module Lfg
       Bot::Discord::Components.text(body)
     end
 
-    def text_contents(components)
+    def values(components, key)
       Array(components).flat_map do |node|
-        nested = text_contents(node["components"])
-        content = node["content"]
-        content.is_a?(String) ? [content, *nested] : nested
+        nested = values(node["components"], key)
+        value = node[key]
+        value.is_a?(String) ? [value, *nested] : nested
       end
     end
 
-    private_class_method :heading, :joiners_block, :buttons, :text, :text_contents
+    private_class_method :heading, :joiners_block, :buttons, :text, :values
   end
 end

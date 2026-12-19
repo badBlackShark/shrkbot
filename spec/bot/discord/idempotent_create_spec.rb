@@ -5,13 +5,13 @@ require "discordrb"
 
 RSpec.describe Bot::Discord::IdempotentCreate do
   subject(:create) do
-    described_class.call do |nonce|
-      nonces << nonce
+    described_class.call do
+      attempts << outcomes.first
       outcomes.shift.then { |outcome| outcome.is_a?(Exception) ? raise(outcome) : outcome }
     end
   end
 
-  let(:nonces) { [] }
+  let(:attempts) { [] }
   let(:created) { {id: "7"}.to_json }
 
   let(:edge_timeout) { wrapped(JSON::ParserError.new("unexpected character: '<!DOCTYPE'"), cause: RestClient::GatewayTimeout.new(nil, 504)) }
@@ -28,22 +28,31 @@ RSpec.describe Bot::Discord::IdempotentCreate do
     end
   end
 
+  describe ".nonce" do
+    it "fits Discord's 25-character limit" do
+      expect(described_class.nonce.length).to be <= 25
+    end
+
+    it "is the same for the same key, so a retried job sends the nonce of its first run" do
+      expect(described_class.nonce("job-1")).to eq(described_class.nonce("job-1"))
+      expect(described_class.nonce("job-1")).not_to eq(described_class.nonce("job-2"))
+    end
+  end
+
   context "when Discord accepts the first attempt" do
     let(:outcomes) { [created] }
 
-    it "returns the response under a nonce Discord accepts" do
+    it "returns the response" do
       expect(create).to eq(created)
-      expect(nonces.sole.length).to be <= 25
     end
   end
 
   context "when Discord's edge times out once and discordrb fails to parse the HTML error page" do
     let(:outcomes) { [edge_timeout, created] }
 
-    it "retries under the same nonce, so Discord drops the retry if the first attempt landed" do
+    it "retries" do
       expect(create).to eq(created)
-      expect(nonces.uniq.size).to eq(1)
-      expect(nonces.size).to eq(2)
+      expect(attempts.size).to eq(2)
     end
 
     it "waits before retrying" do
@@ -74,7 +83,7 @@ RSpec.describe Bot::Discord::IdempotentCreate do
 
     it "gives up after the last attempt and raises" do
       expect { create }.to raise_error(JSON::ParserError)
-      expect(nonces.size).to eq(described_class::ATTEMPTS)
+      expect(attempts.size).to eq(described_class::ATTEMPTS)
     end
   end
 
@@ -83,7 +92,7 @@ RSpec.describe Bot::Discord::IdempotentCreate do
 
     it "raises without retrying, since a retry gets the same answer" do
       expect { create }.to raise_error(Discordrb::Errors::NoPermission)
-      expect(nonces.size).to eq(1)
+      expect(attempts.size).to eq(1)
     end
   end
 end
